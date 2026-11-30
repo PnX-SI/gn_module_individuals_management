@@ -16,7 +16,7 @@ git clone https://github.com/PnX-SI/gn_module_individuals.git
 
 ```
 source ~/geonature/backend/venv/bin/activate
-geonature install-gn-module ~/gn_module_individuals_managment INDIVIDUALS_MANAGMENT
+geonature install-gn-module ~/gn_module_individuals_management INDIVIDUALS_MANAGMENT
 ```
 
 3. Copie du fichier de configuration

@@ -7,9 +7,12 @@ from pypnusershub.tests.utils import set_logged_user
 from geonature.tests.utils import get_id_nomenclature
 from geonature.utils.env import db
 
-from gn_module_individuals_managment.models import TrackingDevices
-from gn_module_individuals_managment.schemas import TrackingDeviceDetailSchema, TrackingDeviceWriteSchema
-from gn_module_individuals_managment.utils.errors import ApiErrorCode
+from gn_module_individuals_management.models import TrackingDevices
+from gn_module_individuals_management.schemas import (
+    TrackingDeviceDetailSchema,
+    TrackingDeviceWriteSchema,
+)
+from gn_module_individuals_management.utils.errors import ApiErrorCode
 
 
 def _device_payload(**fields):

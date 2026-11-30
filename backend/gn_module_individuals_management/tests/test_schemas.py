@@ -8,13 +8,13 @@ from geonature.tests.utils import get_id_nomenclature
 from geonature.utils.env import db
 from pypnnomenclature.models import TNomenclatures
 
-from gn_module_individuals_managment.models import IndividualDeployments, TrackingDevices
-from gn_module_individuals_managment.schemas import (
+from gn_module_individuals_management.models import IndividualDeployments, TrackingDevices
+from gn_module_individuals_management.schemas import (
     TrackingDeviceBaseSchema,
     TrackingDeviceDetailSchema,
     DeploymentSchema,
 )
-from gn_module_individuals_managment.schemas.individuals import (
+from gn_module_individuals_management.schemas.individuals import (
     IndividualMapSchema,
     IndividualListSchema,
 )

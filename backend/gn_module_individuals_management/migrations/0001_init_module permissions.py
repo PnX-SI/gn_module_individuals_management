@@ -12,9 +12,9 @@ import sqlalchemy as sa
 # revision identifiers, used by Alembic.
 revision = "0001_init_module_permissions"
 down_revision = None
-branch_labels = ("individuals",)
+branch_labels = ("individuals-management",)
 
-MODULE_CODE = "INDIVIDUALS_MANAGMENT"
+MODULE_CODE = "INDIVIDUALS_MANAGEMENT"
 SCHEMA_NAME = "gn_individual"
 
 
