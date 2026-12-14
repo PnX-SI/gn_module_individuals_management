@@ -11,10 +11,10 @@ from geonature.core.gn_permissions.models import PermAction, PermObject, Permiss
 from geonature.tests.utils import get_id_nomenclature
 from pypnusershub.tests.fixtures import teardown_logout_user
 
-from gn_module_individuals import MODULE_CODE, MODULE_LABEL, MODULE_PICTO
-from gn_module_individuals.blueprint import blueprint as indiv_blueprint
-from gn_module_individuals.models import TrackingDevices, IndividualDeployments
-from gn_module_individuals.tests.fixtures import *
+from gn_module_individuals_management import MODULE_CODE, MODULE_LABEL, MODULE_PICTO
+from gn_module_individuals_management.blueprint import blueprint as indiv_blueprint
+from gn_module_individuals_management.models import TrackingDevices, IndividualDeployments
+from gn_module_individuals_management.tests.fixtures import *
 
 pytest.endpoint = ""
 
@@ -81,9 +81,9 @@ def ensure_individuals_module(app, users):
     # Créer les objets métier du module s'ils n'existent pas encore
     with db.session.begin_nested():
         for code, description in [
-            ("INDIVIDUALS", "Gestion des individus, déploiements et captures"),
-            ("DEVICES", "Gestion des individus"),
-            ("SAMPLES", "Gestion des échantillons dans Individus"),
+            ("INDIVIDUALS", "Gestion des individus, déploiements"),
+            ("DEVICES", "Gestion des devices"),
+            ("SAMPLES", "Gestion des échantillons"),
         ]:
             if db.session.scalar(select(PermObject).filter_by(code_object=code)) is None:
                 db.session.add(PermObject(code_object=code, description_object=description))
