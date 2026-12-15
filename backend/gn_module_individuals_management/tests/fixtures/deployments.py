@@ -4,7 +4,7 @@ import pytest
 from geonature.utils.env import db
 from geonature.tests.utils import get_id_nomenclature
 
-from gn_module_individuals.models import IndividualDeployments
+from gn_module_individuals_management.models import IndividualDeployments
 
 
 def _make_deployment(individual, digitiser, install_date, **kwargs):
