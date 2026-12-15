@@ -13,7 +13,7 @@ from pypnusershub.tests.fixtures import teardown_logout_user
 
 from gn_module_individuals_management import MODULE_CODE, MODULE_LABEL, MODULE_PICTO
 from gn_module_individuals_management.blueprint import blueprint as indiv_blueprint
-from gn_module_individuals_management.models import TrackingDevices, IndividualDeployments
+from gn_module_individuals_management.models import TrackingEquipments, IndividualDeployments
 from gn_module_individuals_management.tests.fixtures import *
 
 pytest.endpoint = ""
@@ -21,7 +21,7 @@ pytest.endpoint = ""
 
 @pytest.fixture
 def client(app):
-    if "individuals.list_devices" not in app.view_functions:
+    if "individuals.list_equipments" not in app.view_functions:
         module_config = gn_config.get(MODULE_CODE, {})
         url_prefix = module_config.get("MODULE_API", "/individuals")
         if not url_prefix.startswith("/"):
@@ -31,13 +31,10 @@ def client(app):
 
 
 @pytest.fixture
-def device_with_deployment(device, individual):
+def equipment_with_deployment(equipment, individual):
     dep = IndividualDeployments(
-        id_tracking_device=device.id_tracking_device,
+        id_tracking_equipment=equipment.id_tracking_equipment,
         id_individual=individual.id_individual,
-        id_nomenclature_deployment_type=get_id_nomenclature(
-            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
-        ),
         id_nomenclature_deployment_location=get_id_nomenclature(
             nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
         ),
@@ -47,7 +44,7 @@ def device_with_deployment(device, individual):
     with db.session.begin_nested():
         db.session.add(dep)
         db.session.flush()
-    return device
+    return equipment
 
 
 @pytest.fixture
@@ -82,7 +79,7 @@ def ensure_individuals_module(app, users):
     with db.session.begin_nested():
         for code, description in [
             ("INDIVIDUALS", "Gestion des individus, déploiements"),
-            ("DEVICES", "Gestion des devices"),
+            ("EQUIPMENTS", "Gestion des équipements"),
             ("SAMPLES", "Gestion des échantillons"),
         ]:
             if db.session.scalar(select(PermObject).filter_by(code_object=code)) is None:

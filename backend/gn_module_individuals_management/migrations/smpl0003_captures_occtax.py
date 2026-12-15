@@ -285,7 +285,7 @@ def upgrade():
           AND r.date_min BETWEEN '2026-07-12 00:00' AND '2026-08-31 23:59'
     """))
 
-    # --- Bouquetin captures: dates match the tracking device/marking
+    # --- Bouquetin captures: dates match the tracking equipment/marking
     # install_date from smpl0002 (the capture is when it was fitted) ---
     op.execute(sa.text("""
         WITH capture_data (
@@ -382,7 +382,7 @@ def upgrade():
     """))
 
     # --- Tétras-lyre captures: Christophe's capture matches his 2026-01-06
-    # device replacement (recapture), Clairette's matches her single device
+    # equipment replacement (recapture), Clairette's matches her single equipment
     # install (capture) ---
     op.execute(sa.text("""
         WITH capture_data (

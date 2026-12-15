@@ -21,28 +21,28 @@ SCHEMA_NAME = "gn_individual"
 
 def upgrade():
     op.create_table(
-        "t_tracking_devices",
+        "t_tracking_equipments",
         sa.Column(
-            "id_tracking_device",
+            "id_tracking_equipment",
             sa.Integer(),
             primary_key=True,
             autoincrement=True,
         ),
         sa.Column(
-            "id_nomenclature_device_type",
+            "id_nomenclature_equipment_type",
             sa.Integer(),
             sa.ForeignKey("ref_nomenclatures.t_nomenclatures.id_nomenclature"),
             nullable=False,
         ),
         sa.Column(
-            "code",
-            sa.Text(),
-            nullable=False,
+            "provider_name",
+            sa.String(50),
+            nullable=True,
         ),
         sa.Column(
-            "provider_name",
-            sa.Text(),
-            nullable=True,
+            "equipment_code",
+            sa.String(50),
+            nullable=False,
         ),
         sa.Column(
             "id_referer",
@@ -63,12 +63,12 @@ def upgrade():
         ),
         sa.Column(
             "meta_create_date",
-            sa.DateTime(),
+            sa.Date(),
             nullable=False,
         ),
         sa.Column(
             "meta_update_date",
-            sa.DateTime(),
+            sa.Date(),
             nullable=True,
         ),
         schema=SCHEMA_NAME,
@@ -89,27 +89,16 @@ def upgrade():
             nullable=False,
         ),
         sa.Column(
-            "id_nomenclature_deployment_type",
-            sa.Integer(),
-            sa.ForeignKey("ref_nomenclatures.t_nomenclatures.id_nomenclature"),
-            nullable=False,
-        ),
-        sa.Column(
             "id_nomenclature_deployment_location",
             sa.Integer(),
             sa.ForeignKey("ref_nomenclatures.t_nomenclatures.id_nomenclature"),
             nullable=False,
         ),
         sa.Column(
-            "id_tracking_device",
+            "id_tracking_equipment",
             sa.Integer(),
-            sa.ForeignKey("gn_individual.t_tracking_devices.id_tracking_device"),
-            nullable=True,
-        ),
-        sa.Column(
-            "marking_code",
-            sa.Text(),
-            nullable=True,
+            sa.ForeignKey("gn_individual.t_tracking_equipments.id_tracking_equipment"),
+            nullable=False,
         ),
         sa.Column(
             "install_date",
@@ -160,8 +149,8 @@ def upgrade():
     """)
 
     op.execute(f"""
-        CREATE TRIGGER tr_meta_dates_t_tracking_devices
-        BEFORE INSERT OR UPDATE ON {SCHEMA_NAME}.t_tracking_devices
+        CREATE TRIGGER tr_meta_dates_t_tracking_equipments
+        BEFORE INSERT OR UPDATE ON {SCHEMA_NAME}.t_tracking_equipments
         FOR EACH ROW
         EXECUTE FUNCTION {SCHEMA_NAME}.set_meta_dates();
     """)
@@ -174,15 +163,9 @@ def upgrade():
     """)
 
     op.execute(f"""
-        ALTER TABLE ONLY {SCHEMA_NAME}.t_tracking_devices
-        ADD CONSTRAINT check_t_tracking_devices_device_type
-        CHECK (ref_nomenclatures.check_nomenclature_type_by_mnemonique(id_nomenclature_device_type, 'TYPE_DISPO_SUIVI'::character varying)) NOT VALID;
-    """)
-
-    op.execute(f"""
-        ALTER TABLE ONLY {SCHEMA_NAME}.t_individual_deployments
-        ADD CONSTRAINT check_t_individual_deployments_deployment_type
-        CHECK (ref_nomenclatures.check_nomenclature_type_by_mnemonique(id_nomenclature_deployment_type, 'TYPE_DISPO_SUIVI'::character varying)) NOT VALID;
+        ALTER TABLE ONLY {SCHEMA_NAME}.t_tracking_equipments
+        ADD CONSTRAINT check_t_tracking_equipments_equipment_type
+        CHECK (ref_nomenclatures.check_nomenclature_type_by_mnemonique(id_nomenclature_equipment_type, 'TYPE_DISPO_SUIVI'::character varying)) NOT VALID;
     """)
 
     op.execute(f"""
@@ -194,11 +177,11 @@ def upgrade():
 
 def downgrade():
     op.execute(
-        f"DROP TRIGGER IF EXISTS tr_meta_dates_t_tracking_devices ON {SCHEMA_NAME}.t_tracking_devices;"
+        f"DROP TRIGGER IF EXISTS tr_meta_dates_t_tracking_equipments ON {SCHEMA_NAME}.t_tracking_equipments;"
     )
     op.execute(
         f"DROP TRIGGER IF EXISTS tr_meta_dates_individual_deployments ON {SCHEMA_NAME}.t_individual_deployments;"
     )
     op.execute(f"DROP FUNCTION IF EXISTS {SCHEMA_NAME}.set_meta_dates();")
     op.drop_table("t_individual_deployments", schema=SCHEMA_NAME, if_exists=True)
-    op.drop_table("t_tracking_devices", schema=SCHEMA_NAME, if_exists=True)
+    op.drop_table("t_tracking_equipments", schema=SCHEMA_NAME, if_exists=True)

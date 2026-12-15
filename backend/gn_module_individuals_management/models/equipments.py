@@ -9,18 +9,18 @@ from pypnnomenclature.models import TNomenclatures
 from pypnnomenclature.utils import NomenclaturesMixin
 
 
-class TrackingDevices(NomenclaturesMixin, DB.Model):
-    __tablename__ = "t_tracking_devices"
+class TrackingEquipments(NomenclaturesMixin, DB.Model):
+    __tablename__ = "t_tracking_equipments"
     __table_args__ = {"schema": "gn_individual"}
 
-    id_tracking_device = DB.Column(
+    id_tracking_equipment = DB.Column(
         DB.Integer,
         primary_key=True,
         autoincrement=True,
     )
 
-    id_nomenclature_device_type = DB.Column(
-        "id_nomenclature_device_type",
+    id_nomenclature_equipment_type = DB.Column(
+        "id_nomenclature_equipment_type",
         DB.Integer,
         DB.ForeignKey(TNomenclatures.id_nomenclature),
         nullable=False,
@@ -28,18 +28,21 @@ class TrackingDevices(NomenclaturesMixin, DB.Model):
 
     provider_name = DB.Column(
         "provider_name",
-        DB.Text,
+        DB.String(50),
+        nullable=True,
     )
 
-    code = DB.Column(
-        "code",
-        DB.Text,
+    equipment_code = DB.Column(
+        "equipment_code",
+        DB.String(50),
         nullable=False,
     )
 
     id_referer = DB.Column(
         "id_referer",
         DB.Integer,
+        DB.ForeignKey("utilisateurs.t_roles.id_role"),
+        nullable=True,
     )
 
     comment = DB.Column(
@@ -57,19 +60,20 @@ class TrackingDevices(NomenclaturesMixin, DB.Model):
 
     meta_create_date = DB.Column(
         "meta_create_date",
-        DB.DateTime,
+        DB.Date,
+        nullable=False,
     )
 
     meta_update_date = DB.Column(
         "meta_update_date",
-        DB.DateTime,
+        DB.Date,
         nullable=True,
     )
 
     # Relationships
-    nomenclature_device_type = DB.relationship(
+    nomenclature_equipment_type = DB.relationship(
         TNomenclatures,
-        foreign_keys=[id_nomenclature_device_type],
+        foreign_keys=[id_nomenclature_equipment_type],
     )
 
     referer = DB.relationship(
@@ -88,30 +92,32 @@ class TrackingDevices(NomenclaturesMixin, DB.Model):
 
     deployments = DB.relationship(
         "IndividualDeployments",
-        primaryjoin="TrackingDevices.id_tracking_device == IndividualDeployments.id_tracking_device",
-        foreign_keys="IndividualDeployments.id_tracking_device",
+        primaryjoin="TrackingEquipments.id_tracking_equipment == IndividualDeployments.id_tracking_equipment",
+        foreign_keys="IndividualDeployments.id_tracking_equipment",
         lazy="select",
         order_by="IndividualDeployments.install_date.desc()",
-        back_populates="tracking_device",
+        back_populates="tracking_equipment",
     )
 
     @hybrid_property
-    def device_label(self):
-        """Human-readable device identifier, e.g. ``Ornitela-XY123``.
+    def equipment_label(self):
+        """Human-readable equipment identifier, e.g. ``Ornitela-XY123``, or just
+        the equipment code when there is no provider name.
 
-        Single source of truth for both the devices list/detail display and
+        Single source of truth for both the equipments list/detail display and
         the individual's deployment display, and usable as a SQL expression
-        (``TrackingDevices.device_label``) to filter/sort at the DB level.
+        (``TrackingEquipments.equipment_label``) to filter/sort at the DB level.
         """
-        return f"{self.provider_name}-{self.code}"
+        return "-".join(part for part in (self.provider_name, self.equipment_code) if part)
 
-    @device_label.expression
-    def device_label(cls):
-        return func.concat(cls.provider_name, "-", cls.code)
+    @equipment_label.expression
+    def equipment_label(cls):
+        # concat_ws skips NULL arguments: no leading "-" without a provider name.
+        return func.concat_ws("-", cls.provider_name, cls.equipment_code)
 
     @hybrid_property
     def organism_actors(self):
-        """Organisms that own this device, through its digitiser and its referer.
+        """Organisms that own this equipment, through its digitiser and its referer.
 
         Mirrors TIndividuals.organism_actors so scope 2 behaves identically on
         both resources.

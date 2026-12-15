@@ -78,46 +78,46 @@ class TestExportIndividuals:
 
 
 # ===========================================================================
-# POST /devices/export/<export_format>  (export_devices)
+# POST /equipments/export/<export_format>  (export_equipments)
 # ===========================================================================
 
 
 @pytest.mark.usefixtures("client_class", "temporary_transaction")
-class TestExportDevices:
+class TestExportEquipments:
     def test_unauthenticated_returns_401(self):
-        r = self.client.post(url_for("individuals.export_devices", export_format="csv"))
+        r = self.client.post(url_for("individuals.export_equipments", export_format="csv"))
         assert r.status_code == 401
 
     def test_forbidden_without_rights(self, users):
         set_logged_user(self.client, users["noright_user"])
-        r = self.client.post(url_for("individuals.export_devices", export_format="csv"))
+        r = self.client.post(url_for("individuals.export_equipments", export_format="csv"))
         assert r.status_code == 403
 
     def test_unsupported_format_returns_400(self, users):
         # geojson/gpkg are not allowed
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.post(url_for("individuals.export_devices", export_format="geojson"))
+        r = self.client.post(url_for("individuals.export_equipments", export_format="geojson"))
         assert r.status_code == 400
 
-    def test_csv_returns_attachment(self, users, devices):
+    def test_csv_returns_attachment(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.post(url_for("individuals.export_devices", export_format="csv"))
+        r = self.client.post(url_for("individuals.export_equipments", export_format="csv"))
         assert r.status_code == 200
         assert "attachment" in r.headers["Content-Disposition"]
 
-    def test_csv_contains_expected_rows(self, users, devices):
+    def test_csv_contains_expected_rows(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.post(url_for("individuals.export_devices", export_format="csv"))
+        r = self.client.post(url_for("individuals.export_equipments", export_format="csv"))
         rows = list(csv.DictReader(io.StringIO(r.get_data(as_text=True)), delimiter=";"))
-        provider_ids = {row["code"] for row in rows}
-        assert {d.code for d in devices} <= provider_ids
+        provider_ids = {row["equipment_code"] for row in rows}
+        assert {d.equipment_code for d in equipments} <= provider_ids
 
-    def test_csv_respects_provider_name_filter(self, users, devices):
+    def test_csv_respects_provider_name_filter(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
-            url_for("individuals.export_devices", export_format="csv", provider_name="Lotek")
+            url_for("individuals.export_equipments", export_format="csv", provider_name="Lotek")
         )
         rows = list(csv.DictReader(io.StringIO(r.get_data(as_text=True)), delimiter=";"))
         provider_names = {row["provider_name"] for row in rows}
         assert provider_names <= {"Lotek"}
-        assert "Balise 57" in {row["code"] for row in rows}
+        assert "Balise 57" in {row["equipment_code"] for row in rows}

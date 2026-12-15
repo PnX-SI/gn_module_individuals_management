@@ -34,7 +34,7 @@ class IndividualsSchema(Schema):
         load_default=[
             "deployment_type_name",
             "deployment_location_name",
-            "marking_code",
+            "tracking_equipment_info",
             "install_date",
             "removal_date",
         ],
@@ -74,14 +74,14 @@ class ObservationsSchema(Schema):
     NB_MAX_OBS = fields.Integer(load_default=50000)
 
 
-class DevicesSchema(Schema):
+class EquipmentsSchema(Schema):
     DEFAULT_PAGE_SIZE = fields.Integer(load_default=10)
     LIST_COLUMNS = fields.List(
         fields.String(),
         load_default=[
             "provider_name",
-            "code",
-            "nomenclature_device_type_name",
+            "equipment_code",
+            "nomenclature_equipment_type_name",
             "referer_name",
             "last_individual_equipped_name",
             "meta_create_date",
@@ -95,10 +95,10 @@ class DevicesSchema(Schema):
     EXPORT_COLUMNS = fields.List(
         fields.String(),
         load_default=[
-            "id_tracking_device",
+            "id_tracking_equipment",
             "provider_name",
-            "code",
-            "nomenclature_device_type_name",
+            "equipment_code",
+            "nomenclature_equipment_type_name",
             "referer_name",
             "last_individual_equipped_name",
             "digitiser_name",
@@ -111,4 +111,4 @@ class GnModuleSchemaConf(Schema):
     GLOBAL = fields.Nested(GlobalSchema, load_default=GlobalSchema().load({}))
     INDIVIDUALS = fields.Nested(IndividualsSchema, load_default=IndividualsSchema().load({}))
     OBSERVATIONS = fields.Nested(ObservationsSchema, load_default=ObservationsSchema().load({}))
-    DEVICES = fields.Nested(DevicesSchema, load_default=DevicesSchema().load({}))
+    EQUIPMENTS = fields.Nested(EquipmentsSchema, load_default=EquipmentsSchema().load({}))

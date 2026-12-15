@@ -1,8 +1,8 @@
-from .devices import (
-    TrackingDeviceBaseSchema,
-    TrackingDeviceWriteSchema,
-    TrackingDeviceListSchema,
-    TrackingDeviceDetailSchema,
+from .equipments import (
+    TrackingEquipmentBaseSchema,
+    TrackingEquipmentWriteSchema,
+    TrackingEquipmentListSchema,
+    TrackingEquipmentDetailSchema,
 )
 from .deployments import (
     DeploymentSchema,

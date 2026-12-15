@@ -10,7 +10,7 @@ from geonature.tests.utils import get_id_nomenclature
 from geonature.utils.env import db
 from pypnusershub.tests.utils import set_logged_user
 
-from gn_module_individuals_management.models import IndividualDeployments, TrackingDevices
+from gn_module_individuals_management.models import IndividualDeployments, TrackingEquipments
 from gn_module_individuals_management.utils.errors import ApiErrorCode
 
 # ===========================================================================
@@ -151,8 +151,7 @@ class TestListIndividuals:
         "additional_data",
         "last_observation_date",
         "last_observation_observers_name",
-        "deployed_devices",
-        "deployed_markings",
+        "deployed_equipments",
     }
 
     def test_item_contains_expected_fields(self, users, individual):
@@ -171,16 +170,14 @@ class TestListIndividuals:
         assert "cd_nom" not in item
         assert "nom_vern" not in item
 
-    def test_deployed_devices_and_markings_are_empty_dict_without_deployment(
-        self, users, individual
-    ):
+    def test_deployed_equipments_is_empty_dict_without_deployment(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(url_for("individuals.list_individuals"))
         item = next(
             i for i in r.get_json()["items"] if i["id_individual"] == individual.id_individual
         )
-        assert item["deployed_devices"] == {}
-        assert item["deployed_markings"] == {}
+        assert item["deployed_equipments"] == {}
+        assert "deployed_markings" not in item
 
     def test_last_observation_is_none_without_synthese_data(self, users, individual):
         """last_observation_date/observers_name are null when the individual has
@@ -306,38 +303,40 @@ class TestListIndividuals:
         assert len(items) >= 1
         assert all(item["id_digitiser"] == users["self_user"].id_role for item in items)
 
-    def test_individual_with_device_deployment_has_no_marking(
-        self, users, device_with_deployment, individual
+    def test_individual_with_equipment_deployment_lists_it(
+        self, users, equipment_with_deployment, individual
     ):
-        """A deployment with a tracking device is not a physical marking."""
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(url_for("individuals.list_individuals"))
         items = r.get_json()["items"]
         item = next(i for i in items if i["id_individual"] == individual.id_individual)
-        assert item["deployed_markings"] == {}
-        assert item["deployed_devices"] == {
-            "device_1": {"location_name": "Encolure", "name": "Balise GPS"}
+        assert item["deployed_equipments"] == {
+            "equipment_1": {
+                "type_code": "GPS",
+                "type_name": "Balise GPS",
+                "location_name": "Encolure",
+                "code": equipment_with_deployment.equipment_code,
+                "label": equipment_with_deployment.equipment_label,
+            }
         }
 
-    def test_filter_search_matches_device_label_case_insensitive(self, users, individual):
-        device = TrackingDevices(
+    def test_filter_search_matches_equipment_label_case_insensitive(self, users, individual):
+        equipment = TrackingEquipments(
             provider_name="Ornitela",
-            code="Balise 56",
-            id_nomenclature_device_type=get_id_nomenclature(
+            equipment_code="Balise 56",
+            id_nomenclature_equipment_type=get_id_nomenclature(
                 nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
             ),
             id_digitiser=individual.id_digitiser,
+            id_referer=individual.id_digitiser,
         )
         with db.session.begin_nested():
-            db.session.add(device)
+            db.session.add(equipment)
             db.session.flush()
             db.session.add(
                 IndividualDeployments(
                     id_individual=individual.id_individual,
-                    id_tracking_device=device.id_tracking_device,
-                    id_nomenclature_deployment_type=get_id_nomenclature(
-                        nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="4"
-                    ),
+                    id_tracking_equipment=equipment.id_tracking_equipment,
                     id_nomenclature_deployment_location=get_id_nomenclature(
                         nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
                     ),
@@ -354,7 +353,7 @@ class TestListIndividuals:
 
     def test_filter_search_no_match_returns_empty(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.get(url_for("individuals.list_individuals", search="NoSuchDeviceLabel"))
+        r = self.client.get(url_for("individuals.list_individuals", search="NoSuchEquipmentLabel"))
         assert r.status_code == 200
         assert r.get_json()["items"] == []
 
@@ -553,8 +552,7 @@ class TestGetIndividual:
         assert "id_digitiser" not in payload
         assert "taxref_cd_nom" not in payload
         assert "digitiser_name" not in payload
-        assert "deployed_devices" not in payload
-        assert "deployed_markings" not in payload
+        assert "deployed_equipments" not in payload
 
     def test_payload_id_matches(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
@@ -580,7 +578,7 @@ class TestGetIndividual:
         assert r.get_json()["deployments"] == []
 
     def test_deployments_includes_removed_deployment(
-        self, users, device_with_deployment, individual
+        self, users, equipment_with_deployment, individual
     ):
         """Removed deployments (removal_date set) still appear in deployments."""
         individual.deployments[0].removal_date = datetime.datetime(2024, 6, 1)
@@ -593,8 +591,8 @@ class TestGetIndividual:
         assert len(deployments) == 1
         assert deployments[0]["removal_date"] == "2024-06-01"
 
-    def test_deployments_shape_for_device_deployment(
-        self, users, device_with_deployment, individual
+    def test_deployments_shape_for_equipment_deployment(
+        self, users, equipment_with_deployment, individual
     ):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(
@@ -603,14 +601,12 @@ class TestGetIndividual:
         deployments = r.get_json()["deployments"]
         assert len(deployments) == 1
         dep = deployments[0]
-        assert dep["id_tracking_device"] == device_with_deployment.id_tracking_device
-        assert dep["id_nomenclature_deployment_type"] is not None
+        assert dep["id_tracking_equipment"] == equipment_with_deployment.id_tracking_equipment
+        assert "id_nomenclature_deployment_type" not in dep
         assert dep["id_nomenclature_deployment_location"] is not None
-        assert dep["tracking_device_info"] == (
-            f"{device_with_deployment.provider_name}-{device_with_deployment.code}"
-        )
+        # The equipment fixture has no provider name: the label is its code alone.
+        assert dep["tracking_equipment_info"] == equipment_with_deployment.equipment_code
         assert dep["install_date"] == "2024-01-01"
-        assert dep["marking_code"] is None
         assert dep["removal_date"] is None
         assert dep["digitiser_name"] is not None
         assert dep["deployment_type_name"] == "Balise GPS"
@@ -618,23 +614,21 @@ class TestGetIndividual:
         assert "individual_name" not in dep
 
     def test_deployments_ordered_by_install_date_desc(
-        self, users, device_with_deployment, individual
+        self, users, equipment_with_deployment, individual
     ):
-        """device_with_deployment already creates one deployment (install_date 2024-01-01);
+        """equipment_with_deployment already creates one deployment (install_date 2024-01-01);
         add an earlier and a later one and check the API sorts all three DESC."""
         existing = individual.deployments[0]
         earlier = IndividualDeployments(
-            id_tracking_device=existing.id_tracking_device,
+            id_tracking_equipment=existing.id_tracking_equipment,
             id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=existing.id_nomenclature_deployment_type,
             id_nomenclature_deployment_location=existing.id_nomenclature_deployment_location,
             install_date=datetime.datetime(2020, 1, 1),
             id_digitiser=individual.id_digitiser,
         )
         later = IndividualDeployments(
-            id_tracking_device=existing.id_tracking_device,
+            id_tracking_equipment=existing.id_tracking_equipment,
             id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=existing.id_nomenclature_deployment_type,
             id_nomenclature_deployment_location=existing.id_nomenclature_deployment_location,
             install_date=datetime.datetime(2025, 1, 1),
             id_digitiser=individual.id_digitiser,
@@ -738,7 +732,7 @@ class TestCreateIndividual:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_individual"),
-            json={**valid_payload, "digitiser_name": "Test Agent", "deployed_devices": {}},
+            json={**valid_payload, "digitiser_name": "Test Agent", "deployed_equipments": {}},
         )
         assert r.status_code == 201
 
@@ -1031,9 +1025,6 @@ class TestIndividualModulesIntegration:
 
 def _deployment_item(**overrides):
     payload = {
-        "id_nomenclature_deployment_type": get_id_nomenclature(
-            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="4"
-        ),
         "id_nomenclature_deployment_location": get_id_nomenclature(
             nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
         ),
@@ -1062,7 +1053,7 @@ class TestIndividualWriteIgnoresDeployments:
             json={
                 "individual_name": "With deployment",
                 "cd_nom": cd_nom,
-                "deployments": [_deployment_item(marking_code="MC-NEW")],
+                "deployments": [_deployment_item(comment="MC-NEW")],
             },
         )
         assert r.status_code == 201
@@ -1102,7 +1093,7 @@ class TestIndividualWriteIgnoresDeployments:
         assert db.session.get(IndividualDeployments, deployment.id_deployment) is not None
 
     def test_update_does_not_modify_existing_deployment(self, users, individual, deployment):
-        original_marking_code = deployment.marking_code
+        original_comment = deployment.comment
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_individual", id_individual=individual.id_individual),
@@ -1110,13 +1101,13 @@ class TestIndividualWriteIgnoresDeployments:
                 "individual_name": individual.individual_name,
                 "cd_nom": individual.cd_nom,
                 "deployments": [
-                    _deployment_item(id_deployment=deployment.id_deployment, marking_code="MC-UPD")
+                    _deployment_item(id_deployment=deployment.id_deployment, comment="MC-UPD")
                 ],
             },
         )
         assert r.status_code == 200
         db.session.refresh(deployment)
-        assert deployment.marking_code == original_marking_code
+        assert deployment.comment == original_comment
 
     def test_update_does_not_create_deployment(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
@@ -1125,7 +1116,7 @@ class TestIndividualWriteIgnoresDeployments:
             json={
                 "individual_name": individual.individual_name,
                 "cd_nom": individual.cd_nom,
-                "deployments": [_deployment_item(marking_code="MC-CREATED")],
+                "deployments": [_deployment_item(comment="MC-CREATED")],
             },
         )
         assert r.status_code == 200
@@ -1332,7 +1323,7 @@ class TestDeleteIndividual:
         r = self.client.delete(url_for("individuals.delete_individual", id_individual=-1))
         assert r.status_code == 404
 
-    def test_returns_204_for_existing_device(self, users, individual):
+    def test_returns_204_for_existing_equipment(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.delete(
             url_for("individuals.delete_individual", id_individual=individual.id_individual)
@@ -1346,7 +1337,7 @@ class TestDeleteIndividual:
         )
         assert r.data == b""
 
-    def test_device_no_longer_exists_after_delete(self, users, individual):
+    def test_equipment_no_longer_exists_after_delete(self, users, individual):
         individual_id = individual.id_individual
         set_logged_user(self.client, users["admin_user"])
         self.client.delete(url_for("individuals.delete_individual", id_individual=individual_id))

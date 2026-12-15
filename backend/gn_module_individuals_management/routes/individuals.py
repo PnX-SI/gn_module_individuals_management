@@ -14,7 +14,7 @@ from utils_flask_sqla.response import json_resp, to_csv_resp, to_json_resp
 
 from .. import MODULE_CODE
 from ..blueprint import blueprint
-from ..models import IndividualDeployments, TrackingDevices
+from ..models import IndividualDeployments, TrackingEquipments
 from ..models.individuals import (
     individual_last_observation_date_expression,
     individual_last_observation_geojson_expression,
@@ -66,18 +66,19 @@ def _apply_filters(query, filters):
         query = query.where(TIndividuals.id_nomenclature_sex == filters["id_nomenclature_sex"])
 
     if filters["search"]:
-        deployed_device_match = (
+        deployed_equipment_match = (
             select(IndividualDeployments.id_deployment)
             .join(
-                TrackingDevices,
-                TrackingDevices.id_tracking_device == IndividualDeployments.id_tracking_device,
+                TrackingEquipments,
+                TrackingEquipments.id_tracking_equipment
+                == IndividualDeployments.id_tracking_equipment,
             )
             .where(IndividualDeployments.id_individual == TIndividuals.id_individual)
-            .where(TrackingDevices.device_label.ilike(f"%{filters['search']}%"))
+            .where(TrackingEquipments.equipment_label.ilike(f"%{filters['search']}%"))
             .correlate(TIndividuals)
             .exists()
         )
-        query = query.where(deployed_device_match)
+        query = query.where(deployed_equipment_match)
 
     bbox = parse_bbox(filters["bbox"])
     if bbox is not None:
@@ -123,10 +124,9 @@ def _build_individuals_query(scope, filters, sort, *, eager_load=True):
             *[joinedload(getattr(TIndividuals, n)) for n in TIndividuals.__nomenclatures__],
             joinedload(TIndividuals.digitiser),
             selectinload(TIndividuals.deployments).options(
-                joinedload(IndividualDeployments.nomenclature_deployment_type),
                 joinedload(IndividualDeployments.nomenclature_deployment_location),
-                joinedload(IndividualDeployments.tracking_device).joinedload(
-                    TrackingDevices.nomenclature_device_type
+                joinedload(IndividualDeployments.tracking_equipment).joinedload(
+                    TrackingEquipments.nomenclature_equipment_type
                 ),
             ),
         )
@@ -171,8 +171,8 @@ def individuals_geometry(scope):
     :query boolean active: filter on the active field
     :query string bbox: filter on ``west,south,east,north`` (EPSG:4326)
     :query string individual_name: filter on the individual name (partial match)
-    :query string search: filter on individuals having a deployment on a device
-        whose label (``provider_name-code``) matches (partial match)
+    :query string search: filter on individuals having a deployment on a equipment
+        whose label (``provider_name-equipment_code``) matches (partial match)
     :query int id_nomenclature_sex: filter on the sex nomenclature
 
     :returns: a GeoJSON FeatureCollection of individuals
@@ -270,9 +270,10 @@ def individual(id_individual, scope):
             joinedload(TIndividuals.nomenclature_sex),
             joinedload(TIndividuals.digitiser),
             selectinload(TIndividuals.deployments).options(
-                joinedload(IndividualDeployments.tracking_device),
+                joinedload(IndividualDeployments.tracking_equipment).joinedload(
+                    TrackingEquipments.nomenclature_equipment_type
+                ),
                 joinedload(IndividualDeployments.digitiser),
-                joinedload(IndividualDeployments.nomenclature_deployment_type),
                 joinedload(IndividualDeployments.nomenclature_deployment_location),
             ),
             selectinload(TIndividuals.modules),
@@ -493,8 +494,8 @@ def list_individuals(scope):
     :query string bbox: filter on ``west,south,east,north`` (EPSG:4326),
         based on the last known observation. If no observation the indivual is return
     :query string individual_name: filter on the individual name (partial match)
-    :query string search: filter on individuals having a deployment on a device
-        whose label (``provider_name-code``) matches (partial match)
+    :query string search: filter on individuals having a deployment on a equipment
+        whose label (``provider_name-equipment_code``) matches (partial match)
     :query int id_nomenclature_sex: filter on the sex nomenclature
     :query string prop: column to sort on (default: last_observation_date)
     :query string dir: sort direction, ``asc`` or ``desc`` (default: desc)
@@ -543,8 +544,8 @@ def individual_page(id_individual, scope):
     :query boolean active: filter on the active field
     :query string bbox: filter on ``west,south,east,north`` (EPSG:4326)
     :query string individual_name: filter on the individual name (partial match)
-    :query string search: filter on individuals having a deployment on a device
-        whose label (``provider_name-code``) matches (partial match)
+    :query string search: filter on individuals having a deployment on a equipment
+        whose label (``provider_name-equipment_code``) matches (partial match)
     :query int id_nomenclature_sex: filter on the sex nomenclature
     :query string prop: column to sort on (default: last_observation_date)
     :query string dir: sort direction, ``asc`` or ``desc`` (default: desc)

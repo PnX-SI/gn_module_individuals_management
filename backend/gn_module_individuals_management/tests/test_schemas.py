@@ -8,10 +8,11 @@ from geonature.tests.utils import get_id_nomenclature
 from geonature.utils.env import db
 from pypnnomenclature.models import TNomenclatures
 
-from gn_module_individuals_management.models import IndividualDeployments, TrackingDevices
+from gn_module_individuals_management.models import IndividualDeployments, TrackingEquipments
+from gn_module_individuals_management.tests.fixtures.equipments import make_equipment
 from gn_module_individuals_management.schemas import (
-    TrackingDeviceBaseSchema,
-    TrackingDeviceDetailSchema,
+    TrackingEquipmentBaseSchema,
+    TrackingEquipmentDetailSchema,
     DeploymentSchema,
 )
 from gn_module_individuals_management.schemas.individuals import (
@@ -21,108 +22,113 @@ from gn_module_individuals_management.schemas.individuals import (
 
 
 @pytest.mark.usefixtures("temporary_transaction")
-class TestTrackingDeviceBaseSchema:
+class TestTrackingEquipmentBaseSchema:
 
     # --- validators: None branches  --------------------------
 
-    def test_validate_nomenclature_device_type_accepts_none(self, app):
-        assert TrackingDeviceBaseSchema().validate_nomenclature_device_type(None) is None
+    def test_validate_nomenclature_equipment_type_accepts_none(self, app):
+        assert TrackingEquipmentBaseSchema().validate_nomenclature_equipment_type(None) is None
 
-    def test_validate_nomenclature_device_type_accepts_valid_id(self, app):
+    def test_validate_nomenclature_equipment_type_accepts_valid_id(self, app):
         valid_id = get_id_nomenclature("TYPE_DISPO_SUIVI", "1")
-        assert TrackingDeviceBaseSchema().validate_nomenclature_device_type(valid_id) == valid_id
+        assert (
+            TrackingEquipmentBaseSchema().validate_nomenclature_equipment_type(valid_id)
+            == valid_id
+        )
 
     def test_validate_referer_accepts_none(self, app):
-        assert TrackingDeviceBaseSchema().validate_referer(None) is None
+        assert TrackingEquipmentBaseSchema().validate_referer(None) is None
 
     def test_validate_referer_accepts_valid_id(self, app, users):
         user_id = users["admin_user"].id_role
-        assert TrackingDeviceBaseSchema().validate_referer(user_id) == user_id
+        assert TrackingEquipmentBaseSchema().validate_referer(user_id) == user_id
 
-    def test_get_nomenclature_name_returns_label(self, app, devices):
-        result = TrackingDeviceBaseSchema().get_nomenclature_name(devices[0])
+    def test_get_nomenclature_name_returns_label(self, app, equipments):
+        result = TrackingEquipmentBaseSchema().get_nomenclature_name(equipments[0])
         assert result is not None
 
-    def test_get_digitiser_returns_name(self, app, devices):
-        result = TrackingDeviceBaseSchema().get_digitiser_name(devices[0])
+    def test_get_digitiser_returns_name(self, app, equipments):
+        result = TrackingEquipmentBaseSchema().get_digitiser_name(equipments[0])
         assert result is not None
 
-    def test_get_referer_returns_name(self, app, devices):
-        result = TrackingDeviceBaseSchema().get_referer_name(devices[0])
+    def test_get_referer_returns_name(self, app, equipments):
+        result = TrackingEquipmentBaseSchema().get_referer_name(equipments[0])
         assert result is not None
 
 
 @pytest.mark.usefixtures("temporary_transaction")
-class TestTrackingDeviceDetailSchema:
+class TestTrackingEquipmentDetailSchema:
 
-    def test_get_nomenclature_name_returns_label(self, app, devices):
-        assert TrackingDeviceDetailSchema().get_nomenclature_name(devices[0]) is not None
+    def test_get_nomenclature_name_returns_label(self, app, equipments):
+        assert TrackingEquipmentDetailSchema().get_nomenclature_name(equipments[0]) is not None
 
-    def test_get_digitiser_returns_name(self, app, devices):
-        assert TrackingDeviceDetailSchema().get_digitiser_name(devices[0]) is not None
+    def test_get_digitiser_returns_name(self, app, equipments):
+        assert TrackingEquipmentDetailSchema().get_digitiser_name(equipments[0]) is not None
 
-    def test_get_referer_returns_name(self, app, devices):
-        assert TrackingDeviceDetailSchema().get_referer_name(devices[0]) is not None
+    def test_get_referer_returns_name(self, app, equipments):
+        assert TrackingEquipmentDetailSchema().get_referer_name(equipments[0]) is not None
 
-    def test_get_deployments_returns_list_with_individual_name(self, app, device_with_deployment):
-        result = TrackingDeviceDetailSchema().get_deployments(device_with_deployment)
+    def test_get_deployments_returns_list_with_individual_name(
+        self, app, equipment_with_deployment
+    ):
+        result = TrackingEquipmentDetailSchema().get_deployments(equipment_with_deployment)
         assert isinstance(result, list)
         assert len(result) > 0
         assert result[0]["individual_name"] is not None
 
 
 @pytest.mark.usefixtures("temporary_transaction")
-class TestTrackingDevicesPermission:
+class TestTrackingEquipmentsPermission:
 
     # --- has_instance_permission scope 2 -----------------------
 
     def test_has_instance_permission_scope_2_same_organism_grants_access(
-        self, app, users, devices
+        self, app, users, equipments
     ):
-        # associate_user shares admin_user's organism (devices[0]'s digitiser/referer)
+        # associate_user shares admin_user's organism (equipments[0]'s digitiser/referer)
         # but is neither its digitiser nor its referer.
         g.current_user = users["associate_user"]
-        assert devices[0].has_instance_permission(scope=2) is True
+        assert equipments[0].has_instance_permission(scope=2) is True
 
     def test_has_instance_permission_scope_2_without_organism_denies_access(
-        self, app, users, devices
+        self, app, users, equipments
     ):
         # stranger_user has no organism: the scope-2 organism check never runs.
         g.current_user = users["stranger_user"]
-        assert not devices[0].has_instance_permission(scope=2)
+        assert not equipments[0].has_instance_permission(scope=2)
 
     # --- filter_by_scope -----------------------------------------
 
-    def test_filter_by_scope_0_returns_no_devices(self, app, users, devices):
-        query = TrackingDevices.filter_by_scope(
-            select(TrackingDevices), scope=0, user=users["noright_user"]
+    def test_filter_by_scope_0_returns_no_equipments(self, app, users, equipments):
+        query = TrackingEquipments.filter_by_scope(
+            select(TrackingEquipments), scope=0, user=users["noright_user"]
         )
         assert db.session.execute(query).scalars().all() == []
 
-    def test_filter_by_scope_1_returns_only_own_devices(self, app, users, devices):
-        query = TrackingDevices.filter_by_scope(
-            select(TrackingDevices), scope=1, user=users["self_user"]
+    def test_filter_by_scope_1_returns_only_own_equipments(self, app, users, equipments):
+        query = TrackingEquipments.filter_by_scope(
+            select(TrackingEquipments), scope=1, user=users["self_user"]
         )
-        result_ids = {d.id_tracking_device for d in db.session.execute(query).scalars()}
-        # self_user is digitiser or referer on devices[1], [2] and [3], but not [0].
+        result_ids = {d.id_tracking_equipment for d in db.session.execute(query).scalars()}
+        # self_user is digitiser or referer on equipments[1], [2] and [3], but not [0].
         assert result_ids == {
-            devices[1].id_tracking_device,
-            devices[2].id_tracking_device,
-            devices[3].id_tracking_device,
+            equipments[1].id_tracking_equipment,
+            equipments[2].id_tracking_equipment,
+            equipments[3].id_tracking_equipment,
         }
 
-    def test_filter_by_scope_2_extends_to_colleagues(self, app, users, devices):
-        # associate_user shares the fixture devices' organism but digitised none of them.
-        query = TrackingDevices.filter_by_scope(
-            select(TrackingDevices), scope=2, user=users["associate_user"]
+    def test_filter_by_scope_2_extends_to_colleagues(self, app, users, equipments):
+        # associate_user shares the fixture equipments' organism but digitised none of them.
+        query = TrackingEquipments.filter_by_scope(
+            select(TrackingEquipments), scope=2, user=users["associate_user"]
         )
-        result_ids = {d.id_tracking_device for d in db.session.execute(query).scalars()}
-        assert result_ids == {d.id_tracking_device for d in devices}
+        result_ids = {d.id_tracking_equipment for d in db.session.execute(query).scalars()}
+        assert result_ids == {d.id_tracking_equipment for d in equipments}
 
-    def test_filter_by_scope_2_without_organism_behaves_like_scope_1(self, app, users, devices):
-        # stranger_user has no organism, and is neither digitiser nor referer of any device.
-        query = TrackingDevices.filter_by_scope(
-            select(TrackingDevices), scope=2, user=users["stranger_user"]
+    def test_filter_by_scope_2_without_organism_behaves_like_scope_1(self, app, users, equipments):
+        # stranger_user has no organism, and is neither digitiser nor referer of any equipment.
+        query = TrackingEquipments.filter_by_scope(
+            select(TrackingEquipments), scope=2, user=users["stranger_user"]
         )
         result = db.session.execute(query).scalars().all()
         assert result == []
@@ -141,33 +147,20 @@ class TestDeploymentSchema:
         with pytest.raises(ValidationError, match="does not exist"):
             DeploymentSchema().validate_individual(-1)
 
-    # --- validate_tracking_device  ---------------------------
+    # --- validate_tracking_equipment  ---------------------------
 
-    def test_validate_tracking_device_accepts_none(self, app):
-        assert DeploymentSchema().validate_tracking_device(None) is None
-
-    def test_validate_tracking_device_accepts_valid_id(self, app, device):
-        result = DeploymentSchema().validate_tracking_device(device.id_tracking_device)
-        assert result == device.id_tracking_device
-
-    def test_validate_tracking_device_rejects_unknown_id(self, app):
+    def test_validate_tracking_equipment_rejects_none(self, app):
+        """A deployment always deploys an equipment (markings included)."""
         with pytest.raises(ValidationError, match="does not exist"):
-            DeploymentSchema().validate_tracking_device(-1)
+            DeploymentSchema().validate_tracking_equipment(None)
 
-    # --- validate_nomenclature_deployment_type  --------------
+    def test_validate_tracking_equipment_accepts_valid_id(self, app, equipment):
+        result = DeploymentSchema().validate_tracking_equipment(equipment.id_tracking_equipment)
+        assert result == equipment.id_tracking_equipment
 
-    def test_validate_nomenclature_deployment_type_rejects_none(self, app):
+    def test_validate_tracking_equipment_rejects_unknown_id(self, app):
         with pytest.raises(ValidationError, match="does not exist"):
-            DeploymentSchema().validate_nomenclature_deployment_type(None)
-
-    def test_validate_nomenclature_deployment_type_accepts_valid_id(self, app):
-        valid_id = get_id_nomenclature("TYPE_DISPO_SUIVI", "5")
-        result = DeploymentSchema().validate_nomenclature_deployment_type(valid_id)
-        assert result == valid_id
-
-    def test_validate_nomenclature_deployment_type_rejects_unknown_id(self, app):
-        with pytest.raises(ValidationError, match="does not exist"):
-            DeploymentSchema().validate_nomenclature_deployment_type(-1)
+            DeploymentSchema().validate_tracking_equipment(-1)
 
     # --- validate_nomenclature_deployment_location ----------
 
@@ -205,70 +198,62 @@ class TestDeploymentSchema:
 
     # --- serialization methods --------------------------
 
-    def test_get_tracking_device_returns_string(self, app, device_with_deployment):
-        deployment = device_with_deployment.deployments[0]
-        result = DeploymentSchema().get_tracking_device(deployment)
+    def test_get_tracking_equipment_returns_string(self, app, equipment_with_deployment):
+        deployment = equipment_with_deployment.deployments[0]
+        result = DeploymentSchema().get_tracking_equipment(deployment)
         assert result is not None
 
-    def test_get_individual_name_returns_name(self, app, device_with_deployment):
-        deployment = device_with_deployment.deployments[0]
+    def test_get_individual_name_returns_name(self, app, equipment_with_deployment):
+        deployment = equipment_with_deployment.deployments[0]
         result = DeploymentSchema().get_individual_name(deployment)
         assert result is not None
 
-    def test_dump_nomenclature_deployment_type_returns_nomenclature(
-        self, app, device_with_deployment
-    ):
-        deployment = device_with_deployment.deployments[0]
-        only = [f"+{n}" for n in IndividualDeployments.__nomenclatures__]
-        dumped = DeploymentSchema(only=only).dump(deployment)
-        assert dumped["nomenclature_deployment_type"]["cd_nomenclature"] == "1"
-
     def test_dump_nomenclature_deployment_location_returns_nomenclature(
-        self, app, device_with_deployment
+        self, app, equipment_with_deployment
     ):
-        deployment = device_with_deployment.deployments[0]
+        deployment = equipment_with_deployment.deployments[0]
         only = [f"+{n}" for n in IndividualDeployments.__nomenclatures__]
         dumped = DeploymentSchema(only=only).dump(deployment)
         assert dumped["nomenclature_deployment_location"]["cd_nomenclature"] == "3"
 
-    def test_get_digitiser_returns_full_name(self, app, device_with_deployment):
-        deployment = device_with_deployment.deployments[0]
+    def test_get_digitiser_returns_full_name(self, app, equipment_with_deployment):
+        deployment = equipment_with_deployment.deployments[0]
         digitiser = deployment.digitiser
         assert DeploymentSchema().get_digitiser(deployment) == (
             f"{digitiser.prenom_role} {digitiser.nom_role}"
         )
 
-    def test_get_deployment_type_name_returns_nomenclature_label(
-        self, app, device_with_deployment, individual
+    def test_get_deployment_type_name_returns_equipment_type_label(
+        self, app, equipment_with_deployment, individual
     ):
         deployment = individual.deployments[0]
-        # device_with_deployment sets id_nomenclature_deployment_type to Balise GPS
+        # The deployment type is the type of the deployed equipment (Balise GPS)
         result = DeploymentSchema().get_deployment_type_name(deployment)
         assert result == "Balise GPS"
 
     def test_get_deployment_location_name_returns_nomenclature_label(
-        self, app, device_with_deployment, individual
+        self, app, equipment_with_deployment, individual
     ):
         deployment = individual.deployments[0]
-        # device_with_deployment sets id_nomenclature_deployment_location to ENCOLURE
+        # equipment_with_deployment sets id_nomenclature_deployment_location to ENCOLURE
         result = DeploymentSchema().get_deployment_location_name(deployment)
         assert result == "Encolure"
 
-    def test_has_instance_permission_scope_0_always_false(self, app, device):
-        assert device.has_instance_permission(scope=0) is False
+    def test_has_instance_permission_scope_0_always_false(self, app, equipment):
+        assert equipment.has_instance_permission(scope=0) is False
 
-    def test_has_instance_permission_scope_3_always_true(self, app, device):
-        assert device.has_instance_permission(scope=3) is True
+    def test_has_instance_permission_scope_3_always_true(self, app, equipment):
+        assert equipment.has_instance_permission(scope=3) is True
 
-    def test_has_instance_permission_scope_1_own_device(self, app, users, devices):
-        # devices[2] has self_user as digitiser AND referer → access granted
+    def test_has_instance_permission_scope_1_own_equipment(self, app, users, equipments):
+        # equipments[2] has self_user as digitiser AND referer → access granted
         g.current_user = users["self_user"]
-        assert devices[2].has_instance_permission(scope=1) is True
+        assert equipments[2].has_instance_permission(scope=1) is True
 
-    def test_has_instance_permission_scope_1_other_device(self, app, users, devices):
-        # devices[0] has admin_user as digitiser AND referer → self_user denied access
+    def test_has_instance_permission_scope_1_other_equipment(self, app, users, equipments):
+        # equipments[0] has admin_user as digitiser AND referer → self_user denied access
         g.current_user = users["self_user"]
-        assert devices[0].has_instance_permission(scope=1) is False
+        assert equipments[0].has_instance_permission(scope=1) is False
 
     def test_deployment_has_instance_permission_scope_0_always_false(self, app, deployment):
         assert deployment.has_instance_permission(scope=0) is False
@@ -363,15 +348,19 @@ class TestIndividualListSchema:
         result = IndividualListSchema().get_last_observation_observers_name(individual)
         assert result == "Bob Dupont"
 
-    def test_get_deployed_devices_returns_empty_dict_without_deployments(self, app, individual):
-        assert IndividualListSchema().get_deployed_devices(individual) == {}
+    def test_get_deployed_equipments_returns_empty_dict_without_deployments(self, app, individual):
+        assert IndividualListSchema().get_deployed_equipments(individual) == {}
 
-    def test_get_deployed_devices_excludes_marking_only_deployments(self, app, individual):
+    def test_get_deployed_equipments_includes_markings(self, app, individual):
+        """Beacons and physical markings are listed together: the frontend sorts
+        them using type_code."""
+        marking = make_equipment(
+            individual.id_digitiser, cd_equipment_type="5", equipment_code="Vert"
+        )
         dep = IndividualDeployments(
             id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=get_id_nomenclature("TYPE_DISPO_SUIVI", "5"),
-            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "5"),
-            marking_code="Vert",
+            id_tracking_equipment=marking.id_tracking_equipment,
+            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "1"),
             install_date=datetime(2024, 1, 1),
             id_digitiser=individual.id_digitiser,
         )
@@ -379,19 +368,28 @@ class TestIndividualListSchema:
             db.session.add(dep)
             db.session.flush()
         db.session.refresh(individual)
-        assert IndividualListSchema().get_deployed_devices(individual) == {}
+        assert IndividualListSchema().get_deployed_equipments(individual) == {
+            "equipment_1": {
+                "type_code": "PLAQUE",
+                "type_name": "Plaque",
+                "location_name": "Oreille droite",
+                "code": "Vert",
+                "label": "Vert",
+            }
+        }
 
-    def test_get_deployed_devices_ignores_removed_deployment(
-        self, app, device_with_deployment, individual
+    def test_get_deployed_equipments_ignores_removed_deployment(
+        self, app, equipment_with_deployment, individual
     ):
         individual.deployments[0].removal_date = datetime(2024, 6, 1)
-        assert IndividualListSchema().get_deployed_devices(individual) == {}
+        assert IndividualListSchema().get_deployed_equipments(individual) == {}
 
-    def test_get_deployed_devices_returns_label_for_active_device(self, app, devices, individual):
+    def test_get_deployed_equipments_returns_label_for_active_equipment(
+        self, app, equipments, individual
+    ):
         dep = IndividualDeployments(
-            id_tracking_device=devices[0].id_tracking_device,
+            id_tracking_equipment=equipments[0].id_tracking_equipment,
             id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=get_id_nomenclature("TYPE_DISPO_SUIVI", "6"),
             id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "3"),
             install_date=datetime(2024, 1, 1),
             id_digitiser=individual.id_digitiser,
@@ -400,51 +398,16 @@ class TestIndividualListSchema:
             db.session.add(dep)
             db.session.flush()
         db.session.refresh(individual)
-        result = IndividualListSchema().get_deployed_devices(individual)
-        assert result == {"device_1": {"location_name": "Encolure", "name": "Balise GPS"}}
-
-    def test_get_deployed_markings_returns_empty_dict_without_deployments(self, app, individual):
-        assert IndividualListSchema().get_deployed_markings(individual) == {}
-
-    def test_get_deployed_markings_excludes_device_deployments(
-        self, app, device_with_deployment, individual
-    ):
-        # device_with_deployment has a tracking device → not a physical marking
-        assert IndividualListSchema().get_deployed_markings(individual) == {}
-
-    def test_get_deployed_markings_returns_active_physical_markings(self, app, individual):
-        dep = IndividualDeployments(
-            id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=get_id_nomenclature("TYPE_DISPO_SUIVI", "5"),
-            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "1"),
-            marking_code="Vert",
-            install_date=datetime(2024, 1, 1),
-            id_digitiser=individual.id_digitiser,
-        )
-        with db.session.begin_nested():
-            db.session.add(dep)
-            db.session.flush()
-        db.session.refresh(individual)
-        result = IndividualListSchema().get_deployed_markings(individual)
+        result = IndividualListSchema().get_deployed_equipments(individual)
         assert result == {
-            "marking_1": {"type_name": "Plaque", "location_name": "Oreille droite", "code": "Vert"}
+            "equipment_1": {
+                "type_code": "GPS",
+                "type_name": "Balise GPS",
+                "location_name": "Encolure",
+                "code": equipments[0].equipment_code,
+                "label": equipments[0].equipment_label,
+            }
         }
-
-    def test_get_deployed_markings_excludes_removed_marking(self, app, individual):
-        dep = IndividualDeployments(
-            id_individual=individual.id_individual,
-            id_nomenclature_deployment_type=get_id_nomenclature("TYPE_DISPO_SUIVI", "5"),
-            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "1"),
-            marking_code="Vert",
-            install_date=datetime(2024, 1, 1),
-            removal_date=datetime(2024, 6, 1),
-            id_digitiser=individual.id_digitiser,
-        )
-        with db.session.begin_nested():
-            db.session.add(dep)
-            db.session.flush()
-        db.session.refresh(individual)
-        assert IndividualListSchema().get_deployed_markings(individual) == {}
 
 
 # ===========================================================================

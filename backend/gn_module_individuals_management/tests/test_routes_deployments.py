@@ -10,15 +10,14 @@ from geonature.utils.env import db
 from gn_module_individuals_management.schemas import DeploymentWriteSchema
 from gn_module_individuals_management.models import IndividualDeployments
 from gn_module_individuals_management.tests.fixtures.deployments import _make_deployment
+from gn_module_individuals_management.tests.fixtures.equipments import make_equipment
 from gn_module_individuals_management.utils.errors import ApiErrorCode
 
 
 def _valid_payload(individual, **overrides):
     payload = {
         "id_individual": individual.id_individual,
-        "id_nomenclature_deployment_type": get_id_nomenclature(
-            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="4"
-        ),
+        "id_tracking_equipment": make_equipment(individual.id_digitiser).id_tracking_equipment,
         "id_nomenclature_deployment_location": get_id_nomenclature(
             nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
         ),
@@ -87,11 +86,27 @@ class TestCreateDeployment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_deployment"),
-            json=_valid_payload(individual, marking_code="MC-001"),
+            json=_valid_payload(individual, comment="Pose test"),
         )
         data = r.get_json()
         assert data["id_individual"] == individual.id_individual
-        assert data["marking_code"] == "MC-001"
+        assert data["comment"] == "Pose test"
+
+    def test_missing_equipment_returns_400(self, users, individual):
+        """Every deployment deploys an equipment (markings included)."""
+        set_logged_user(self.client, users["admin_user"])
+        payload = _valid_payload(individual)
+        del payload["id_tracking_equipment"]
+        r = self.client.post(url_for("individuals.create_deployment"), json=payload)
+        assert r.status_code == 400
+
+    def test_null_equipment_returns_400(self, users, individual):
+        set_logged_user(self.client, users["admin_user"])
+        r = self.client.post(
+            url_for("individuals.create_deployment"),
+            json=_valid_payload(individual, id_tracking_equipment=None),
+        )
+        assert r.status_code == 400
 
     def test_missing_body_returns_structured_error(self, users):
         set_logged_user(self.client, users["admin_user"])
@@ -130,14 +145,6 @@ class TestCreateDeployment:
         )
         assert r.status_code == 400
 
-    def test_invalid_deployment_type_nomenclature_returns_400(self, users, individual):
-        set_logged_user(self.client, users["admin_user"])
-        r = self.client.post(
-            url_for("individuals.create_deployment"),
-            json=_valid_payload(individual, id_nomenclature_deployment_type=-999),
-        )
-        assert r.status_code == 400
-
     def test_invalid_deployment_location_nomenclature_returns_400(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
@@ -146,11 +153,11 @@ class TestCreateDeployment:
         )
         assert r.status_code == 400
 
-    def test_invalid_tracking_device_returns_400(self, users, individual):
+    def test_invalid_tracking_equipment_returns_400(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_deployment"),
-            json=_valid_payload(individual, id_tracking_device=-999),
+            json=_valid_payload(individual, id_tracking_equipment=-999),
         )
         assert r.status_code == 400
 
@@ -268,7 +275,7 @@ class TestUpdateDeployment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_deployment", id_deployment=deployment.id_deployment),
-            json=_valid_payload(individual, install_date="2024-03-01", marking_code="MC-UPD"),
+            json=_valid_payload(individual, install_date="2024-03-01", comment="Maj test"),
         )
         assert r.status_code == 200
 
@@ -276,11 +283,11 @@ class TestUpdateDeployment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_deployment", id_deployment=deployment.id_deployment),
-            json=_valid_payload(individual, install_date="2024-03-01", marking_code="MC-UPD"),
+            json=_valid_payload(individual, install_date="2024-03-01", comment="Maj test"),
         )
         data = r.get_json()
         assert data["install_date"] == "2024-03-01"
-        assert data["marking_code"] == "MC-UPD"
+        assert data["comment"] == "Maj test"
 
     def test_digitiser_is_set_from_authenticated_user(self, users, deployment, individual):
         set_logged_user(self.client, users["admin_user"])
@@ -307,7 +314,7 @@ class TestUpdateDeployment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_deployment", id_deployment=deployment.id_deployment),
-            json=_valid_payload(individual, id_nomenclature_deployment_type=-999),
+            json=_valid_payload(individual, id_nomenclature_deployment_location=-999),
         )
         assert r.status_code == 400
 
@@ -403,35 +410,3 @@ class TestDeleteDeployment:
         set_logged_user(self.client, users["admin_user"])
         self.client.delete(url_for("individuals.delete_deployment", id_deployment=deployment_id))
         assert db.session.get(IndividualDeployments, deployment_id) is None
-
-
-# ===========================================================================
-# GET /deployments/marking_codes  (list_marking_codes)
-# ===========================================================================
-
-
-@pytest.fixture
-def autocomplete_deployments(individual, users):
-    for code in ["Zzbleu", " Zzbleu ", "zzbleues", "Anneau zzbleu", None]:
-        _make_deployment(
-            individual, users["admin_user"], dt.datetime(2024, 1, 1), marking_code=code
-        )
-
-
-@pytest.mark.usefixtures("client_class", "temporary_transaction")
-class TestListMarkingCodes:
-
-    def test_unauthenticated_returns_401(self):
-        r = self.client.get(url_for("individuals.list_marking_codes"))
-        assert r.status_code == 401
-
-    def test_forbidden_without_rights(self, users):
-        set_logged_user(self.client, users["noright_user"])
-        r = self.client.get(url_for("individuals.list_marking_codes"))
-        assert r.status_code == 403
-
-    def test_returns_distinct_trimmed_values(self, users, autocomplete_deployments):
-        set_logged_user(self.client, users["admin_user"])
-        r = self.client.get(url_for("individuals.list_marking_codes", search="zzbleu"))
-        assert r.status_code == 200
-        assert r.get_json() == ["Zzbleu", "zzbleues", "Anneau zzbleu"]

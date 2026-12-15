@@ -161,8 +161,7 @@ class IndividualListSchema(IndividualComputedFieldsMixin, IndividualBaseSchema):
         "get_last_observation_observers_name", dump_only=True
     )
 
-    deployed_devices = fields.Method("get_deployed_devices", dump_only=True)
-    deployed_markings = fields.Method("get_deployed_markings", dump_only=True)
+    deployed_equipments = fields.Method("get_deployed_equipments", dump_only=True)
 
     def get_taxref_lb_nom(self, obj):
         return obj.taxon.lb_nom if obj.taxon else None
@@ -174,29 +173,18 @@ class IndividualListSchema(IndividualComputedFieldsMixin, IndividualBaseSchema):
             reverse=True,
         )
 
-    def get_deployed_devices(self, obj):
-        devices = [d for d in self._active_deployments(obj) if d.id_tracking_device is not None]
+    def get_deployed_equipments(self, obj):
+        """Every active deployment, beacons and physical markings alike: the
+        frontend sorts/groups them using type_code (TYPE_DISPO_SUIVI mnemonic)."""
         return {
-            f"device_{i}": {
+            f"equipment_{i}": {
+                "type_code": deployment.tracking_equipment.nomenclature_equipment_type.mnemonique,
+                "type_name": get_label(deployment.tracking_equipment.nomenclature_equipment_type),
                 "location_name": get_label(deployment.nomenclature_deployment_location),
-                "name": (
-                    get_label(deployment.tracking_device.nomenclature_device_type)
-                    if deployment.tracking_device
-                    else None
-                ),
+                "code": deployment.tracking_equipment.equipment_code,
+                "label": deployment.tracking_equipment.equipment_label,
             }
-            for i, deployment in enumerate(devices, start=1)
-        }
-
-    def get_deployed_markings(self, obj):
-        markings = [d for d in self._active_deployments(obj) if d.id_tracking_device is None]
-        return {
-            f"marking_{i}": {
-                "type_name": get_label(deployment.nomenclature_deployment_type),
-                "location_name": get_label(deployment.nomenclature_deployment_location),
-                "code": deployment.marking_code,
-            }
-            for i, deployment in enumerate(markings, start=1)
+            for i, deployment in enumerate(self._active_deployments(obj), start=1)
         }
 
 

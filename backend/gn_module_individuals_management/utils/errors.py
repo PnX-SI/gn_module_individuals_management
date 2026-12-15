@@ -5,7 +5,7 @@ from flask import jsonify
 
 
 class ApiErrorCode(str, Enum):
-    """Error codes shared by all entities (devices, individuals, ...).
+    """Error codes shared by all entities (equipments, individuals, ...).
 
     Backend/frontend contract: the frontend uses the value as a generic
     translation key (e.g. Individuals.ApiErrors.NotFound), shared across

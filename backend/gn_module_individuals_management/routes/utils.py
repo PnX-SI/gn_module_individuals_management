@@ -1,4 +1,4 @@
-"""Shared functions for routes (individuals.py, devices.py): query parameters
+"""Shared functions for routes (individuals.py, equipments.py): query parameters
 parsing and exports."""
 
 import datetime

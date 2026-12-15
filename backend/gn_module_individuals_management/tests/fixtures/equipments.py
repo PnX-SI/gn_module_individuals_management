@@ -6,9 +6,9 @@ from geonature.tests.fixtures import *
 from geonature.utils.env import db
 from geonature.tests.utils import get_id_nomenclature
 
-from gn_module_individuals_management.models import TrackingDevices
+from gn_module_individuals_management.models import TrackingEquipments
 
-devices_example = [
+equipments_example = [
     (
         ("TYPE_DISPO_SUIVI", 1),
         "Ornitela",
@@ -53,27 +53,27 @@ devices_example = [
 
 
 @pytest.fixture
-def devices(users):
-    db_devices = []
+def equipments(users):
+    db_equipments = []
 
     for (
         nomenclature,
         provider_name,
-        code,
+        equipment_code,
         meta_create_date,
         meta_update_date,
         id_digitiser,
         id_referer,
         comment,
-    ) in devices_example:
-        id_nomenclature_device_type = get_id_nomenclature(
+    ) in equipments_example:
+        id_nomenclature_equipment_type = get_id_nomenclature(
             nomenclature_type_mnemonique=nomenclature[0], cd_nomenclature=str(nomenclature[1])
         )
-        db_devices.append(
-            TrackingDevices(
-                id_nomenclature_device_type=id_nomenclature_device_type,
+        db_equipments.append(
+            TrackingEquipments(
+                id_nomenclature_equipment_type=id_nomenclature_equipment_type,
                 provider_name=provider_name,
-                code=code,
+                equipment_code=equipment_code,
                 meta_create_date=meta_create_date,
                 meta_update_date=meta_update_date,
                 id_digitiser=users[id_digitiser].id_role,
@@ -83,26 +83,49 @@ def devices(users):
         )
     # Insertion des individus dans la base de données
     with db.session.begin_nested():
-        db.session.add_all(db_devices)
+        db.session.add_all(db_equipments)
         db.session.flush()
-    return db_devices
+    return db_equipments
 
 
 @pytest.fixture
-def device(users):
+def equipment(users):
     next_id = (
-        db.session.scalar(select(func.coalesce(func.max(TrackingDevices.id_tracking_device), 0)))
+        db.session.scalar(
+            select(func.coalesce(func.max(TrackingEquipments.id_tracking_equipment), 0))
+        )
         + 1
     )
     with db.session.begin_nested():
-        instance = TrackingDevices(
-            id_tracking_device=next_id,
-            id_nomenclature_device_type=get_id_nomenclature(
+        instance = TrackingEquipments(
+            id_tracking_equipment=next_id,
+            id_nomenclature_equipment_type=get_id_nomenclature(
                 nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
             ),
-            code=f"Balise test {next_id}",
+            equipment_code=f"Balise test {next_id}",
             id_digitiser=users["admin_user"].id_role,
+            id_referer=users["admin_user"].id_role,
         )
+        db.session.add(instance)
+        db.session.flush()
+    return instance
+
+
+def make_equipment(
+    id_digitiser, cd_equipment_type="1", equipment_code="Equipement test", **kwargs
+):
+    """Create a tracking equipment. cd_equipment_type is a TYPE_DISPO_SUIVI
+    cd_nomenclature: 1-4 are beacons (GPS, GSM, Argos, VHF), 5-8 physical
+    markings (plaque, bague, peinture, décoloration)."""
+    instance = TrackingEquipments(
+        id_nomenclature_equipment_type=get_id_nomenclature(
+            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature=cd_equipment_type
+        ),
+        equipment_code=equipment_code,
+        id_digitiser=id_digitiser,
+        **kwargs,
+    )
+    with db.session.begin_nested():
         db.session.add(instance)
         db.session.flush()
     return instance

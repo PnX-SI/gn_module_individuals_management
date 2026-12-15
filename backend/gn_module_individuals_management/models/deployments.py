@@ -6,7 +6,7 @@ from geonature.core.gn_monitoring.models import TIndividuals
 from pypnusershub.db.models import User
 from sqlalchemy.dialects.postgresql import JSONB
 
-from .devices import TrackingDevices
+from .equipments import TrackingEquipments
 
 
 class IndividualDeployments(NomenclaturesMixin, DB.Model):
@@ -27,13 +27,6 @@ class IndividualDeployments(NomenclaturesMixin, DB.Model):
         nullable=False,
     )
 
-    id_nomenclature_deployment_type = DB.Column(
-        "id_nomenclature_deployment_type",
-        DB.Integer,
-        DB.ForeignKey(TNomenclatures.id_nomenclature),
-        nullable=False,
-    )
-
     id_nomenclature_deployment_location = DB.Column(
         "id_nomenclature_deployment_location",
         DB.Integer,
@@ -41,17 +34,11 @@ class IndividualDeployments(NomenclaturesMixin, DB.Model):
         nullable=False,
     )
 
-    id_tracking_device = DB.Column(
-        "id_tracking_device",
+    id_tracking_equipment = DB.Column(
+        "id_tracking_equipment",
         DB.Integer,
-        DB.ForeignKey(TrackingDevices.id_tracking_device),
-        nullable=True,
-    )
-
-    marking_code = DB.Column(
-        "marking_code",
-        DB.Text,
-        nullable=True,
+        DB.ForeignKey(TrackingEquipments.id_tracking_equipment),
+        nullable=False,
     )
 
     install_date = DB.Column(
@@ -101,19 +88,12 @@ class IndividualDeployments(NomenclaturesMixin, DB.Model):
         back_populates="deployments",
     )
 
-    tracking_device = DB.relationship(
-        TrackingDevices,
-        primaryjoin=TrackingDevices.id_tracking_device == id_tracking_device,
-        foreign_keys=[id_tracking_device],
+    tracking_equipment = DB.relationship(
+        TrackingEquipments,
+        primaryjoin=TrackingEquipments.id_tracking_equipment == id_tracking_equipment,
+        foreign_keys=[id_tracking_equipment],
         lazy="select",
         back_populates="deployments",
-    )
-
-    nomenclature_deployment_type = DB.relationship(
-        TNomenclatures,
-        primaryjoin=(TNomenclatures.id_nomenclature == id_nomenclature_deployment_type),
-        foreign_keys=[id_nomenclature_deployment_type],
-        lazy="select",
     )
 
     nomenclature_deployment_location = DB.relationship(

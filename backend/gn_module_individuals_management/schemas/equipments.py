@@ -1,5 +1,5 @@
 from geonature.utils.env import db, ma
-from marshmallow import fields, validates, validates_schema, ValidationError
+from marshmallow import fields, pre_load, validates, validates_schema, ValidationError
 from utils_flask_sqla.schema import SmartRelationshipsMixin
 
 from geonature.utils.schema import CruvedSchemaMixin
@@ -11,67 +11,65 @@ from pypnusershub.db.models import User
 from geonature.core.gn_monitoring.models import TIndividuals
 
 from .. import MODULE_CODE
-from ..models import TrackingDevices, IndividualDeployments
+from ..models import TrackingEquipments, IndividualDeployments
 from .deployments import DeploymentSummarySchema
 from .utils import get_label, is_nomenclature_of_type
 from ..utils.errors import APIError, ApiErrorCode
 
 
-class TrackingDeviceBaseSchema(
+class TrackingEquipmentBaseSchema(
     CruvedSchemaMixin, SmartRelationshipsMixin, ma.SQLAlchemyAutoSchema
 ):
     """Raw columns plus computed labels. No relationships exposed: see
-    TrackingDeviceDetailSchema for the full nested objects."""
+    TrackingEquipmentDetailSchema for the full nested objects."""
 
     class Meta:
-        model = TrackingDevices
+        model = TrackingEquipments
         include_fk = True
         load_instance = True
         sqla_session = db.session
         include_relationships = False
         model_converter = NomenclaturesConverter
-        feature_id = "id_tracking_device"
+        feature_id = "id_tracking_equipment"
 
     __module_code__ = MODULE_CODE
     __object_code__ = "INDIVIDUALS"
 
-    id_tracking_device = ma.auto_field(dump_only=True)
+    id_tracking_equipment = ma.auto_field(dump_only=True)
     meta_create_date = fields.Date(format="%Y-%m-%d", dump_only=True)
     meta_update_date = fields.Date(format="%Y-%m-%d", dump_only=True)
     comment = ma.auto_field()
     # id_digitiser is always set by the route from the current user, regardless of
-    # what is submitted here (see routes/devices.py), so it must not be loadable.
+    # what is submitted here (see routes/equipments.py), so it must not be loadable.
     id_digitiser = fields.Integer(dump_only=True)
 
-    nomenclature_device_type_name = fields.Method("get_nomenclature_name", dump_only=True)
+    nomenclature_equipment_type_name = fields.Method("get_nomenclature_name", dump_only=True)
     digitiser_name = fields.Method("get_digitiser_name", dump_only=True)
     referer_name = fields.Method("get_referer_name", dump_only=True)
-    device_label = fields.Method("get_device_label", dump_only=True)
+    equipment_label = fields.Method("get_equipment_label", dump_only=True)
 
     # Validators
 
-    @validates("provider_name")
-    def validate_provider_name(self, value, **kwargs):
+    @pre_load
+    def blank_provider_name_to_none(self, data, **kwargs):
+        """provider_name is optional: an empty or blank value is stored as NULL."""
+        provider_name = data.get("provider_name")
+        if isinstance(provider_name, str) and not provider_name.strip():
+            data = {**data, "provider_name": None}
+        return data
+
+    @validates("equipment_code")
+    def validate_equipment_code(self, value, **kwargs):
         if not value or not value.strip():
             raise APIError(
                 ApiErrorCode.VALIDATION_ERROR,
-                "The provider name can't be empty",
+                "The equipment code can't be empty",
                 400,
             )
         return value
 
-    @validates("code")
-    def validate_code(self, value, **kwargs):
-        if not value or not value.strip():
-            raise APIError(
-                ApiErrorCode.VALIDATION_ERROR,
-                "The code can't be empty",
-                400,
-            )
-        return value
-
-    @validates("id_nomenclature_device_type")
-    def validate_nomenclature_device_type(self, value, **kwargs):
+    @validates("id_nomenclature_equipment_type")
+    def validate_nomenclature_equipment_type(self, value, **kwargs):
         if value is None:
             return value
         nomenclature = db.session.execute(
@@ -107,8 +105,8 @@ class TrackingDeviceBaseSchema(
     # Serialization
 
     def get_nomenclature_name(self, obj):
-        if obj.nomenclature_device_type:
-            return get_label(obj.nomenclature_device_type)
+        if obj.nomenclature_equipment_type:
+            return get_label(obj.nomenclature_equipment_type)
         return None
 
     def get_digitiser_name(self, obj):
@@ -121,11 +119,11 @@ class TrackingDeviceBaseSchema(
             return f"{obj.referer.prenom_role} {obj.referer.nom_role}"
         return None
 
-    def get_device_label(self, obj):
-        return obj.device_label
+    def get_equipment_label(self, obj):
+        return obj.equipment_label
 
 
-class TrackingDeviceListSchema(TrackingDeviceBaseSchema):
+class TrackingEquipmentListSchema(TrackingEquipmentBaseSchema):
     """Adds only computed fields on top of the base: no relationships."""
 
     __module_code__ = MODULE_CODE
@@ -148,13 +146,13 @@ class TrackingDeviceListSchema(TrackingDeviceBaseSchema):
         return None
 
 
-class TrackingDeviceDetailSchema(TrackingDeviceBaseSchema):
+class TrackingEquipmentDetailSchema(TrackingEquipmentBaseSchema):
     """All of the model's relationships, in addition to the base fields."""
 
     __module_code__ = MODULE_CODE
     __object_code__ = "INDIVIDUALS"
 
-    nomenclature_device_type = fields.Nested(NomenclatureSchema, dump_only=True)
+    nomenclature_equipment_type = fields.Nested(NomenclatureSchema, dump_only=True)
     referer = fields.Nested(UserSafeSchema, dump_only=True)
     digitiser = fields.Nested(UserSafeSchema, dump_only=True)
     # Named differently from the model's `deployments` relationship: SmartRelationshipsMixin
@@ -168,11 +166,11 @@ class TrackingDeviceDetailSchema(TrackingDeviceBaseSchema):
         return DeploymentSummarySchema(many=True).dump(obj.deployments)
 
 
-class TrackingDeviceWriteSchema(TrackingDeviceBaseSchema):
-    class Meta(TrackingDeviceBaseSchema.Meta):
+class TrackingEquipmentWriteSchema(TrackingEquipmentBaseSchema):
+    class Meta(TrackingEquipmentBaseSchema.Meta):
         exclude = (
-            "nomenclature_device_type_name",
+            "nomenclature_equipment_type_name",
             "referer_name",
             "digitiser_name",
-            "device_label",
+            "equipment_label",
         )

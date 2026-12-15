@@ -26,7 +26,7 @@ def upgrade():
         INSERT INTO gn_permissions.t_objects 
             (code_object, description_object)
         VALUES
-            ('DEVICES', 'Gestion des devices')
+            ('EQUIPMENTS', 'Gestion des équipements')
         ON CONFLICT (code_object) DO NOTHING
         """))
 
@@ -53,7 +53,7 @@ def upgrade():
             FROM (
                 VALUES
                     ('{MODULE_CODE}', 'INDIVIDUALS'),
-                    ('{MODULE_CODE}', 'DEVICES'),
+                    ('{MODULE_CODE}', 'EQUIPMENTS'),
                     ('{MODULE_CODE}', 'SAMPLES')
             ) AS v (module_code, object_code)
             JOIN gn_commons.t_modules m
@@ -82,9 +82,9 @@ def upgrade():
                 ,('{MODULE_CODE}', 'INDIVIDUALS','C', True,  'Créer des individus, des déploiements et des captures')
                 ,('{MODULE_CODE}', 'INDIVIDUALS','U', True,  'Éditer des individus, des déploiements et des captures')
                 ,('{MODULE_CODE}', 'INDIVIDUALS','D', True,  'Supprimer des individus, des déploiements et des captures')
-                ,('{MODULE_CODE}', 'DEVICES','C', True,  'Créer des dispositifs de suivi')
-                ,('{MODULE_CODE}', 'DEVICES','U', True,  'Éditer des dispositifs de suivi')
-                ,('{MODULE_CODE}', 'DEVICES','D', True,  'Supprimer des dispositifs de suivi')
+                ,('{MODULE_CODE}', 'EQUIPMENTS','C', True,  'Créer des dispositifs de suivi')
+                ,('{MODULE_CODE}', 'EQUIPMENTS','U', True,  'Éditer des dispositifs de suivi')
+                ,('{MODULE_CODE}', 'EQUIPMENTS','D', True,  'Supprimer des dispositifs de suivi')
                 ,('{MODULE_CODE}', 'SAMPLES',    'C', True,  'Créer des échantillons')
                 ,('{MODULE_CODE}', 'SAMPLES',    'U', True,  'Éditer des échantillons')
                 ,('{MODULE_CODE}', 'SAMPLES',    'D', True,  'Supprimer des échantillons')
@@ -120,7 +120,7 @@ def downgrade():
 
     op.execute(sa.text("""
             DELETE FROM gn_permissions.t_objects
-            WHERE code_object IN ('DEVICES', 'SAMPLES')
+            WHERE code_object IN ('EQUIPMENTS', 'SAMPLES')
             """))
 
     conn.execute(
