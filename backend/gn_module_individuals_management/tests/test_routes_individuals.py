@@ -364,7 +364,7 @@ class TestListIndividuals:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(url_for("individuals.list_individuals", bbox="-10,-10,-9,-9"))
         assert r.status_code == 200
-        
+
         items = r.get_json()["items"]
         returned_ids = {item["id_individual"] for item in items}
         waited_ids = {ind.id_individual for ind in individuals}
@@ -680,6 +680,20 @@ class TestCreateIndividual:
         r = self.client.post(url_for("individuals.create_individual"), json=valid_payload)
         assert r.status_code == 201
 
+    def test_create_individual_with_medium(self, users, valid_payload, medium):
+        set_logged_user(self.client, users["admin_user"])
+        r = self.client.post(
+            url_for("individuals.create_individual"),
+            json={**valid_payload, "medias": [{"id_media": medium.id_media}]},
+        )
+        assert r.status_code == 201
+
+        individual_id = r.get_json()["id_individual"]
+        detail = self.client.get(
+            url_for("individuals.individual", id_individual=individual_id)
+        ).get_json()
+        assert [media["id_media"] for media in detail["medias"]] == [medium.id_media]
+
     def test_response_contains_id(self, users, valid_payload):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(url_for("individuals.create_individual"), json=valid_payload)
@@ -829,6 +843,23 @@ class TestUpdateIndividual:
         )
         data = r.get_json()
         assert data["individual_name"] == "New Name"
+
+    def test_update_individual_with_medium(self, users, individual, medium):
+        set_logged_user(self.client, users["admin_user"])
+        r = self.client.put(
+            url_for("individuals.update_individual", id_individual=individual.id_individual),
+            json={
+                "individual_name": individual.individual_name,
+                "cd_nom": individual.cd_nom,
+                "medias": [{"id_media": medium.id_media}],
+            },
+        )
+        assert r.status_code == 200
+
+        detail = self.client.get(
+            url_for("individuals.individual", id_individual=individual.id_individual)
+        ).get_json()
+        assert [media["id_media"] for media in detail["medias"]] == [medium.id_media]
 
     def test_digitiser_is_set_from_authenticated_user(self, users, individual):
         set_logged_user(self.client, users["admin_user"])

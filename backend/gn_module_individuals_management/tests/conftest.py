@@ -3,7 +3,7 @@ import pytest
 from sqlalchemy import func, select
 
 from geonature.tests.fixtures import *
-from geonature.tests.fixtures import _app, _session, app, users
+from geonature.tests.fixtures import _app, _session, app, users, medium
 from geonature.utils.config import config as gn_config
 from geonature.utils.env import db
 from geonature.core.gn_commons.models import TModules
