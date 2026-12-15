@@ -11,7 +11,7 @@ Same logic as the individuals routes: GET /observations for the datatable
 import datetime
 import json
 
-from flask import request, g, jsonify
+from flask import request, g, jsonify, send_from_directory
 from sqlalchemy import func, select
 from werkzeug.exceptions import BadRequest, Forbidden
 
@@ -22,10 +22,17 @@ from geonature.core.gn_synthese.synthese_config import MANDATORY_COLUMNS
 from geonature.core.gn_synthese.utils.blurring import split_blurring_precise_permissions
 from geonature.core.gn_synthese.utils.query_select_sqla import SyntheseQuery
 from geonature.utils.env import db
-from utils_flask_sqla.response import json_resp
+from utils_flask_sqla.response import json_resp, to_csv_resp, to_json_resp
 
 from ..blueprint import blueprint
-from .utils import pagination_payload, parse_bbox, parse_sort
+from .utils import (
+    check_export_format,
+    export_filename,
+    pagination_payload,
+    parse_bbox,
+    parse_sort,
+    write_geopackage,
+)
 
 # Properties of the map features (the datatable gets OBSERVATIONS.LIST_COLUMNS)
 MAP_COLUMNS = ["id_synthese", "nom_vern_or_lb_nom", "date_min", "observers"]
@@ -118,6 +125,28 @@ def _filtered_ids_query(permissions, synthese_filters, module_filters):
     return synthese_query.build_query()
 
 
+def _sorted_ids_query(permissions, synthese_filters, module_filters, sort, sort_expressions):
+    """Sorted id_synthese of the filtered observations.
+
+    Ids only: db.paginate() applies unique() on the rows, which can't be done on
+    the json_build_object dicts. Their columns are fetched afterwards.
+    """
+    sort_column = sort_expressions.get(sort["prop"], VSyntheseForWebApp.date_min)
+    return (
+        select(VSyntheseForWebApp.id_synthese)
+        .where(
+            VSyntheseForWebApp.id_synthese.in_(
+                _filtered_ids_query(permissions, synthese_filters, module_filters)
+            )
+        )
+        .order_by(
+            sort_column.desc() if sort["dir"] == "desc" else sort_column.asc(),
+            # Tie-breaker for a stable pagination
+            VSyntheseForWebApp.id_synthese.desc(),
+        )
+    )
+
+
 def _observations(expressions, ids):
     """Columns of the given observations as dicts, in the order of ids."""
     if not ids:
@@ -129,6 +158,30 @@ def _observations(expressions, ids):
     )
     by_id = dict(rows.all())
     return [by_id[id_synthese] for id_synthese in ids]
+
+
+def _features(expressions, ids):
+    """GeoJSON features of the given observations, in the order of ids."""
+    if not ids:
+        return []
+    rows = db.session.execute(
+        select(
+            VSyntheseForWebApp.id_synthese,
+            # GeoJSON produced by PostGIS, as for /individuals/geometry
+            VSyntheseForWebApp.st_asgeojson,
+            _json_object(expressions),
+        ).where(VSyntheseForWebApp.id_synthese.in_(ids))
+    )
+    by_id = {id_synthese: (geojson, properties) for id_synthese, geojson, properties in rows}
+    return [
+        {
+            "type": "Feature",
+            "id": id_synthese,
+            "geometry": json.loads(by_id[id_synthese][0]),
+            "properties": by_id[id_synthese][1],
+        }
+        for id_synthese in ids
+    ]
 
 
 def _check_no_blurring(permissions):
@@ -179,21 +232,8 @@ def list_observations(permissions):
     per_page = request.args.get("per_page", type=int)
 
     expressions = _column_expressions([*MANDATORY_COLUMNS, *entity_config["LIST_COLUMNS"]])
-    sort_column = expressions.get(sort["prop"], VSyntheseForWebApp.date_min)
-    # Sorted ids only: db.paginate() applies unique() on the rows, which can't be
-    # done on the json_build_object dicts. Their columns are fetched afterwards.
-    ids_query = (
-        select(VSyntheseForWebApp.id_synthese)
-        .where(
-            VSyntheseForWebApp.id_synthese.in_(
-                _filtered_ids_query(permissions, synthese_filters, module_filters)
-            )
-        )
-        .order_by(
-            sort_column.desc() if sort["dir"] == "desc" else sort_column.asc(),
-            # Tie-breaker for a stable pagination
-            VSyntheseForWebApp.id_synthese.desc(),
-        )
+    ids_query = _sorted_ids_query(
+        permissions, synthese_filters, module_filters, sort, sort_expressions=expressions
     )
 
     if page is not None and per_page is not None:
@@ -248,3 +288,60 @@ def observations_geometry(permissions):
         for id_synthese, geojson, properties in db.session.execute(query)
     ]
     return jsonify({"type": "FeatureCollection", "features": features})
+
+
+@blueprint.route("/observations/export/<export_format>", methods=["POST"])
+@permissions_required("R", module_code="SYNTHESE")
+def export_observations(export_format, permissions):
+    """
+    Export the currently filtered observations list
+
+    .. :quickref: Observations;
+
+    The route is in POST to accept the same filters and sort as
+    GET /observations without an overly long query string. Same permissions as
+    :func:`list_observations`. Exports the whole filtered/sorted list (not a
+    selection of checked rows) with the OBSERVATIONS.EXPORT_COLUMNS, bounded by
+    OBSERVATIONS.NB_MAX_EXPORT.
+
+    :param export_format: ``csv``, ``geojson`` or ``gpkg``
+    :type export_format: str
+
+    :returns: a file attachment
+    """
+    _check_no_blurring(permissions)
+    entity_config = blueprint.config["OBSERVATIONS"]
+    check_export_format(export_format, ["csv", "geojson", "gpkg"])
+
+    synthese_filters, module_filters = _parse_filters(request.args)
+    sort = parse_sort(request.args, "date_min")
+
+    expressions = _column_expressions(entity_config["EXPORT_COLUMNS"])
+    # The list can be sorted on a column that is not exported
+    sort_expressions = _column_expressions(
+        [*MANDATORY_COLUMNS, *entity_config["LIST_COLUMNS"], *entity_config["EXPORT_COLUMNS"]]
+    )
+    ids_query = _sorted_ids_query(
+        permissions, synthese_filters, module_filters, sort, sort_expressions
+    )
+    ids = db.session.scalars(ids_query.limit(entity_config["NB_MAX_EXPORT"])).all()
+
+    filename = export_filename("observations")
+
+    if export_format == "csv":
+        return to_csv_resp(
+            filename,
+            _observations(expressions, ids),
+            columns=list(expressions.keys()),
+            separator=";",
+        )
+
+    feature_collection = {"type": "FeatureCollection", "features": _features(expressions, ids)}
+
+    if export_format == "geojson":
+        return to_json_resp(feature_collection, as_file=True, filename=filename, indent=4)
+
+    # Synthese geometries are read from the_geom_4326
+    srid = VSyntheseForWebApp.the_geom_4326.type.srid
+    dir_name, file_name = write_geopackage(feature_collection, filename, srid)
+    return send_from_directory(dir_name, file_name, as_attachment=True)

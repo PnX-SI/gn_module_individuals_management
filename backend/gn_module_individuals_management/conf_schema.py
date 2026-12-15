@@ -72,6 +72,26 @@ class ObservationsSchema(Schema):
         ],
     )
     NB_MAX_OBS = fields.Integer(load_default=50000)
+    NB_MAX_EXPORT = fields.Integer(load_default=50000)
+    # VSyntheseForWebApp columns, plus the computed individual_name and
+    # nom_vern_or_lb_nom. id_individual and individual_name are always added.
+    EXPORT_COLUMNS = fields.List(
+        fields.String(),
+        load_default=[
+            "id_synthese",
+            "id_individual",
+            "individual_name",
+            "cd_nom",
+            "nom_vern_or_lb_nom",
+            "date_min",
+            "date_max",
+            "observers",
+            "count_min",
+            "count_max",
+            "dataset_name",
+            "comment_description",
+        ],
+    )
 
 
 class EquipmentsSchema(Schema):

@@ -494,6 +494,8 @@ def export_equipments(export_format, scope):
     return to_csv_resp(
         export_filename("equipments"),
         schema.dump(equipments, many=True),
-        columns=list(schema.dump_fields.keys()),
+        # Keep the configured EXPORT_COLUMNS order: dump_fields follows the
+        # schema declaration order instead.
+        columns=columns or list(schema.dump_fields.keys()),
         separator=";",
     )
