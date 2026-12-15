@@ -358,13 +358,17 @@ class TestListIndividuals:
         assert r.status_code == 200
         assert r.get_json()["items"] == []
 
-    def test_filter_bbox_restricts_results(self, users, individuals):
-        """Individuals without any synthese observation have no geometry, so any
-        bbox filter excludes them."""
+    def test_filter_bbox_keep_without_geom(self, users, individuals):
+        """Individuals without any synthese observation have to be kept in the list,
+        even if the bbox filter excludes them."""
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(url_for("individuals.list_individuals", bbox="-10,-10,-9,-9"))
         assert r.status_code == 200
-        assert r.get_json()["items"] == []
+        
+        items = r.get_json()["items"]
+        returned_ids = {item["id_individual"] for item in items}
+        waited_ids = {ind.id_individual for ind in individuals}
+        assert waited_ids <= returned_ids
 
     def test_filter_bbox_invalid_returns_400(self, users):
         set_logged_user(self.client, users["admin_user"])
