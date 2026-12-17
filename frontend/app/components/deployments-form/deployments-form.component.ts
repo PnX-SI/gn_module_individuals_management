@@ -132,6 +132,12 @@ export class DeploymentsFormComponent implements OnInit {
     }
   }
 
+  /**
+   * Save the deployment after add or edit action.
+   * Called when the save button is clicked
+   *
+   * @memberof DeploymentsFormComponent
+   */
   onSave(): void {
     const deployment = this.form.getRawValue();
 
@@ -158,6 +164,11 @@ export class DeploymentsFormComponent implements OnInit {
     });
   }
 
+  /**
+   * Close the deployment modal
+   *
+   * @memberof DeploymentsFormComponent
+   */
   onCancel(): void {
     this._activeModal.dismiss();
   }

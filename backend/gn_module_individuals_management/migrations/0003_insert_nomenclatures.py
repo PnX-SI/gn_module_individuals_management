@@ -40,11 +40,11 @@ def upgrade():
             [
                 {
                     "id_type": next_id,
-                    "mnemonique": "TYPE_DISPO_SUIVI",
-                    "label_default": "Type de dispositif de suivi",
-                    "definition_default": "Dispositif de suivi",
-                    "label_fr": "Type de dispositif de suivi",
-                    "definition_fr": "Dispositif de suivi",
+                    "mnemonique": "TYPE_EQUIPEMENT_SUIVI",
+                    "label_default": "Type d'équipment de suivi",
+                    "definition_default": "Type d'équipement de suivi",
+                    "label_fr": "Type d'équipment de suivi",
+                    "definition_fr": "Type d'équipement de suivi",
                     "source": "GEONATURE",
                 },
             ]
@@ -169,17 +169,16 @@ def upgrade():
         )
     )
 
-    # --- LOC_DISPO_SUIVI: marking location on the animal's body ---
     op.execute(
         sa.insert(bib_nomencl).values(
             [
                 {
                     "id_type": next_id + 1,
-                    "mnemonique": "LOC_DISPO_SUIVI",
-                    "label_default": "Localisation du dispositif de suivi",
-                    "definition_default": "Partie du corps où est apposé le dispositif de suivi",
-                    "label_fr": "Localisation du dispositif de suivi",
-                    "definition_fr": "Partie du corps où est apposé le dispositif de suivi",
+                    "mnemonique": "LOC_EQUIPEMENT_SUIVI",
+                    "label_default": "Localisation de l'équipment de suivi",
+                    "definition_default": "Localisation de l'équipement de suivi sur le corps de l'animal",
+                    "label_fr": "Localisation de l'équipment de suivi",
+                    "definition_fr": "Localisation de l'équipement de suivi sur le corps de l'animal",
                     "source": "GEONATURE",
                 },
             ]
@@ -307,9 +306,9 @@ def downgrade():
         DELETE FROM ref_nomenclatures.t_nomenclatures t
         USING ref_nomenclatures.bib_nomenclatures_types b
         WHERE t.id_type = b.id_type
-        AND b.mnemonique IN ('TYPE_DISPO_SUIVI', 'LOC_DISPO_SUIVI');
+        AND b.mnemonique IN ('TYPE_EQUIPEMENT_SUIVI', 'LOC_EQUIPEMENT_SUIVI');
     """)
     op.execute("""
         DELETE FROM ref_nomenclatures.bib_nomenclatures_types
-        WHERE mnemonique IN ('TYPE_DISPO_SUIVI', 'LOC_DISPO_SUIVI');
+        WHERE mnemonique IN ('TYPE_EQUIPEMENT_SUIVI', 'LOC_EQUIPEMENT_SUIVI');
     """)

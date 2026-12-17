@@ -101,7 +101,7 @@ def upgrade():
             SELECT n.id_nomenclature
             FROM ref_nomenclatures.t_nomenclatures n
             JOIN ref_nomenclatures.bib_nomenclatures_types t ON t.id_type = n.id_type
-            WHERE t.mnemonique = 'LOC_DISPO_SUIVI' AND n.mnemonique = 'ENCOLURE'
+            WHERE t.mnemonique = 'LOC_EQUIPEMENT_SUIVI' AND n.mnemonique = 'ENCOLURE'
         ),
         data AS (
             SELECT *
@@ -141,7 +141,7 @@ def upgrade():
     # Physical markings: Patastrophe and Evasion (no GPS), Obiwan (with GPS).
     # Each animal: 2 colors per ear (OD, OG) + a colored collar at the neck.
     # Every marking is an equipment of type PLAQUE whose equipment_code is its color,
-    # deployed at a location (LOC_DISPO_SUIVI).
+    # deployed at a location (LOC_EQUIPEMENT_SUIVI).
     markings_data = """
         data AS (
             SELECT * FROM (VALUES
@@ -178,7 +178,7 @@ def upgrade():
             SELECT n.id_nomenclature, n.mnemonique
             FROM ref_nomenclatures.t_nomenclatures n
             JOIN ref_nomenclatures.bib_nomenclatures_types t ON t.id_type = n.id_type
-            WHERE t.mnemonique = 'TYPE_DISPO_SUIVI'
+            WHERE t.mnemonique = 'TYPE_EQUIPEMENT_SUIVI'
         ),
         {markings_data}
         SELECT
@@ -205,7 +205,7 @@ def upgrade():
             SELECT n.id_nomenclature, n.mnemonique
             FROM ref_nomenclatures.t_nomenclatures n
             JOIN ref_nomenclatures.bib_nomenclatures_types t ON t.id_type = n.id_type
-            WHERE t.mnemonique = 'LOC_DISPO_SUIVI'
+            WHERE t.mnemonique = 'LOC_EQUIPEMENT_SUIVI'
         ),
         {markings_data}
         SELECT
