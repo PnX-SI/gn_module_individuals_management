@@ -5,38 +5,38 @@
 >
   <div class="row mx-0">
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.individual_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.individual_name' | translate }} :</strong>
       {{ row.individual_name }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.taxref_nom_vern' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.taxref_nom_vern' | translate }} :</strong>
       {{ row.taxref_nom_vern }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.nomenclature_sex_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.nomenclature_sex_name' | translate }} :</strong>
       {{ row.nomenclature_sex_name }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.last_observation_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.last_observation_date' | translate }} :</strong>
       {{ row.last_observation_date || '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
       <strong>
-        {{ 'Individuals.Individuals.Fields.last_observation_observers_name' | translate }} :
+        {{ 'IndividualsManagement.Individuals.Fields.last_observation_observers_name' | translate }} :
       </strong>
       {{ row.last_observation_observers_name || '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.deployed_devices' | translate }} :</strong>
-      <ng-container *ngIf="(row.deployed_devices | keyvalue).length > 0; else noDeployment">
-        <span *ngFor="let device of row.deployed_devices | keyvalue; let last = last">
-          <span>{{ $any(device.value).name }} ({{ $any(device.value).location_name }})</span>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.deployed_equipments' | translate }} :</strong>
+      <ng-container *ngIf="(row.deployed_equipments | keyvalue).length > 0; else noDeployment">
+        <span *ngFor="let equipment of row.deployed_equipments | keyvalue; let last = last">
+          <span>{{ $any(equipment.value).name }} ({{ $any(equipment.value).location_name }})</span>
           <span *ngIf="!last">,</span>
         </span>
       </ng-container>
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Individuals.Fields.deployed_markings' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.deployed_markings' | translate }} :</strong>
       <ng-container *ngIf="(row.deployed_markings | keyvalue).length > 0; else noDeployment">
         <span *ngFor="let marking of row.deployed_markings | keyvalue; let last = last">
           <span>
@@ -54,10 +54,10 @@
 <ng-template #noDeployment>-</ng-template>
 
 <ng-template #filtersTemplate>
-  <gn-individuals-individuals-filters
+  <gn-individuals-management-individuals-filters
     [defaultValues]="defaultFilters"
     (filters)="onFilters($event)"
-  ></gn-individuals-individuals-filters>
+  ></gn-individuals-management-individuals-filters>
 </ng-template>
 
 <ng-template
@@ -66,36 +66,36 @@
 >
   <div>
     <span>
-      <strong>{{ 'Individuals.Individuals.Fields.taxref_nom_vern' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.taxref_nom_vern' | translate }} :</strong>
       {{ feature.properties.taxref_nom_vern }}
       <br />
     </span>
     <span>
-      <strong>{{ 'Individuals.Individuals.Fields.individual_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.individual_name' | translate }} :</strong>
       {{ feature.properties.individual_name }}
       <br />
     </span>
     <span>
-      <strong>{{ 'Individuals.Individuals.Fields.last_observation_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Individuals.Fields.last_observation_date' | translate }} :</strong>
       {{ feature.properties.last_observation_date }}
       <br />
     </span>
     <span>
       <strong>
-        {{ 'Individuals.Individuals.Fields.last_observation_observers_name' | translate }} :
+        {{ 'IndividualsManagement.Individuals.Fields.last_observation_observers_name' | translate }} :
       </strong>
       {{ feature.properties.last_observation_observers_name }}
     </span>
   </div>
 </ng-template>
 
-<gn-individuals-map-list
+<gn-individuals-management-map-list
   [idFieldName]="'id_individual'"
   [displayedColumnsParams]="displayedColumnsParams"
   [availableColumnsParams]="availableColumnsParams"
   [datatable$]="datatable$"
   [nbRowsToDisplay]="nbRowsToDisplay"
-  [fieldsTranslation]="'Individuals.Individuals.Fields'"
+  [fieldsTranslation]="'IndividualsManagement.Individuals.Fields'"
   [sorts]="[APISortParams]"
   [allowedToEdit]="allowedToEdit"
   [allowedToDelete]="allowedToDelete"
@@ -104,7 +104,7 @@
   [filtersTemplate]="filtersTemplate"
   [featurePopupTemplate]="featurePopupTemplate"
   [mapData$]="mapData$"
-  [noGeometryMessage]="'Individuals.Messages.NoGeometry' | translate"
+  [noGeometryMessage]="'IndividualsManagement.Messages.NoGeometry' | translate"
   [exportFormats]="exportFormats"
   (pagination)="onPage($event)"
   (add)="onAdd()"
@@ -115,4 +115,4 @@
   (sort)="onSort($event)"
   (bbox)="onBbox($event)"
   (export)="onExport($event)"
-></gn-individuals-map-list>
+></gn-individuals-management-map-list>

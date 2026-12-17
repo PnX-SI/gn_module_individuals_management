@@ -9,21 +9,21 @@ import { ModuleService } from '@geonature/services/module.service';
 
 import { ErrorHandlerService } from '../../../services/errors-handler.service';
 import { FormConstraint, AccessResult } from '../../../models/common.models';
-import { Device } from '../../../models/devices.models';
-import { DEVICE_FORM_CONSTRAINTS } from '../../../utils/constants.util';
-import { DevicesService } from '../../../services/devices.service';
+import { Equipment } from '../../../models/equipments.models';
+import { EQUIPMENTS_FORM_CONSTRAINTS } from '../../../utils/constants.util';
+import { EquipmentsService } from '../../../services/equipments.service';
 
 @Component({
-  selector: 'gn-individuals-devices-form',
-  templateUrl: 'devices-form.component.html',
+  selector: 'gn-individuals-management-equipments-form',
+  templateUrl: 'equipments-form.component.html',
   standalone: false,
 })
-export class DevicesFormComponent implements OnInit {
-  public deviceId!: number;
+export class EquipmentsFormComponent implements OnInit {
+  public equipmentId!: number;
   public formAction!: string;
   public form!: FormGroup;
-  public formConstraints: Record<string, FormConstraint> = DEVICE_FORM_CONSTRAINTS;
-  public datatable!: Device;
+  public formConstraints: Record<string, FormConstraint> = EQUIPMENTS_FORM_CONSTRAINTS;
+  public datatable!: Equipment;
   public allowedToSave: AccessResult = { id: 0, access: false, message: null };
 
   constructor(
@@ -33,7 +33,7 @@ export class DevicesFormComponent implements OnInit {
     private _commonService: CommonService,
     private _module: ModuleService,
     private _fb: FormBuilder,
-    private _service: DevicesService,
+    private _service: EquipmentsService,
     private _location: Location,
     private _errorHandler: ErrorHandlerService
   ) {}
@@ -41,8 +41,8 @@ export class DevicesFormComponent implements OnInit {
   ngOnInit(): void {
     // Form initialization
     this.form = this._fb.group({
-      id_tracking_device: [null],
-      id_nomenclature_device_type: [null, Validators.required],
+      id_tracking_equipment: [null],
+      id_nomenclature_equipment_type: [null, Validators.required],
       code: [
         null,
         [
@@ -70,9 +70,9 @@ export class DevicesFormComponent implements OnInit {
 
     // Patch the form with the datatable resolver
     this._route.data.subscribe(({ datatable }) => {
-      if (datatable && datatable['id_tracking_device']) {
+      if (datatable && datatable['id_tracking_equipment']) {
         this.datatable = datatable;
-        this.deviceId = datatable['id_tracking_device'];
+        this.equipmentId = datatable['id_tracking_equipment'];
         this.formAction = 'EDIT';
         this.patchForm(datatable);
       } else {
@@ -83,9 +83,9 @@ export class DevicesFormComponent implements OnInit {
     // To be sure to wait translations before setting permissions
     this._translate
       .get([
-        'Individuals.ApiErrors.InsufficientPermissions',
-        'Individuals.Errors.FormInvalid',
-        'Individuals.Errors.FormNotModified',
+        'IndividualsManagement.ApiErrors.InsufficientPermissions',
+        'IndividualsManagement.Errors.FormInvalid',
+        'IndividualsManagement.Errors.FormNotModified',
       ])
       .subscribe(() => {
         this._setPermissions(this.datatable);
@@ -96,79 +96,79 @@ export class DevicesFormComponent implements OnInit {
     });
   }
 
-  patchForm(device: any): void {
-    /// Modifier par : Device au lieu de any et faire le mapping si besoin
-    this.form.patchValue(device, { emitEvent: false });
+  patchForm(equipment: any): void {
+    /// Modifier par : Equipment au lieu de any et faire le mapping si besoin
+    this.form.patchValue(equipment, { emitEvent: false });
 
     this.form.patchValue(
       {
-        id_nomenclature_device_type: device.nomenclature_device_type.id_nomenclature,
-        id_referer: device.referer,
+        id_nomenclature_equipment_type: equipment.nomenclature_equipment_type.id_nomenclature,
+        id_referer: equipment.referer,
       },
       { emitEvent: false }
     );
   }
 
   onSave(): void {
-    const device = this.form.getRawValue();
+    const equipment = this.form.getRawValue();
 
-    this._service.createOrUpdateDevice(device, this.formAction).subscribe({
+    this._service.createOrUpdateEquipment(equipment, this.formAction).subscribe({
       next: (res) => {
         const successKey =
           this.formAction === 'ADD'
-            ? 'Individuals.Devices.Messages.Added'
-            : 'Individuals.Devices.Messages.Edited';
-        this._commonService.translateToaster('info', successKey, { id: this.deviceId });
+            ? 'IndividualsManagement.Equipments.Messages.Added'
+            : 'IndividualsManagement.Equipments.Messages.Edited';
+        this._commonService.translateToaster('info', successKey, { id: this.equipmentId });
         this.form.markAsPristine();
         this._location.back();
       },
       error: (err) => {
         this._errorHandler.handleHttpError(
           err,
-          { id: this.deviceId },
-          'Individuals.Devices.ApiErrors'
+          { id: this.equipmentId },
+          'IndividualsManagement.Equipments.ApiErrors'
         );
       },
     });
   }
 
   /**
-   * Call on cancel event: redirect on devices list
+   * Call on cancel event: redirect on equipments list
    *
-   * @memberof DevicesFormComponent
+   * @memberof EquipmentsFormComponent
    */
   onCancel(): void {
-    this._router.navigate(['/individuals/devices']);
+    this._router.navigate(['/individuals/equipments']);
   }
 
   /**
    * Set save permissions
    *
    * @private
-   * @param {Device} datatable
-   * @memberof DevicesFormComponent
+   * @param {Equipment} datatable
+   * @memberof EquipmentsFormComponent
    */
-  private _setPermissions(datatable: Device): void {
+  private _setPermissions(datatable: Equipment): void {
     // Save Access
     if (datatable) {
       // Edit mode
       this.allowedToSave = {
-        id: datatable.id_tracking_device ? datatable.id_tracking_device : 0,
+        id: datatable.id_tracking_equipment ? datatable.id_tracking_equipment : 0,
         access: datatable.cruved?.U ?? false,
         message:
           (datatable.cruved?.U ?? false)
             ? null
-            : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+            : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
       };
     } else {
       // Add mode
-      const currentObject = this._module.currentModule.module_objects['DEVICES'];
+      const currentObject = this._module.currentModule.module_objects['EQUIPMENTS'];
       this.allowedToSave = {
         id: 0,
         access: currentObject?.cruved?.C == 0 ? false : true,
         message:
           currentObject?.cruved?.C == 0
-            ? this._translate.instant('Individuals.ApiErrors.InsufficientPermissions')
+            ? this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions')
             : null,
       };
     }
@@ -176,10 +176,10 @@ export class DevicesFormComponent implements OnInit {
     if (this.allowedToSave.access) {
       if (!this.form.valid) {
         this.allowedToSave.access = false;
-        this.allowedToSave.message = this._translate.instant('Individuals.Errors.FormInvalid');
+        this.allowedToSave.message = this._translate.instant('IndividualsManagement.Errors.FormInvalid');
       } else if (this.formAction === 'EDIT' && !this.form.dirty) {
         this.allowedToSave.access = false;
-        this.allowedToSave.message = this._translate.instant('Individuals.Errors.FormNotModified');
+        this.allowedToSave.message = this._translate.instant('IndividualsManagement.Errors.FormNotModified');
       }
     }
   }

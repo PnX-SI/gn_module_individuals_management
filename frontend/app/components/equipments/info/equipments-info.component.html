@@ -4,22 +4,22 @@
 >
   <div class="content row">
     <div
-      *ngIf="'nomenclature_device_type_name' as field"
+      *ngIf="'nomenclature_equipment_type_name' as field"
       class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm"
     >
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.' + field | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.' + field | translate }}</h3>
       <p>
         {{ datatable[field] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.code' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.code' | translate }}</h3>
       <p>
         {{ datatable['code'] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.provider_name' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.provider_name' | translate }}</h3>
       <p>
         {{ datatable['provider_name'] }}
       </p>
@@ -27,13 +27,13 @@
   </div>
   <div class="content row one-per-row">
     <div class="col-12 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.referer_name' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.referer_name' | translate }}</h3>
       <p>
         {{ datatable['referer_name'] }}
       </p>
     </div>
     <div class="col-12 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.comment' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.comment' | translate }}</h3>
       <p style="white-space: pre-line">
         {{ datatable['comment'] ?? '-' }}
       </p>
@@ -41,7 +41,7 @@
   </div>
   <div class="content row one-per-row">
     <div class="col-12 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.deployments' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.deployments' | translate }}</h3>
       <p *ngIf="datatable['deployments']?.length > 0">
         <ngx-datatable
           class="material striped margin-top-xs table-size expandable"
@@ -67,9 +67,9 @@
                   row[column.prop] === null || row[column.prop] === undefined
                     ? '-'
                     : row[column.prop] === false
-                      ? ('Individuals.Others.No' | translate)
+                      ? ('IndividualsManagement.Others.No' | translate)
                       : row[column.prop] === true
-                        ? ('Individuals.Others.Yes' | translate)
+                        ? ('IndividualsManagement.Others.Yes' | translate)
                         : row[column.prop]
                 }}
               </span>
@@ -82,19 +82,19 @@
   </div>
   <div class="content row">
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.digitiser_name' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.digitiser_name' | translate }}</h3>
       <p>
         {{ datatable['digitiser_name'] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.meta_create_date' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.meta_create_date' | translate }}</h3>
       <p>
         {{ datatable['meta_create_date'] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Devices.Fields.meta_update_date' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Equipments.Fields.meta_update_date' | translate }}</h3>
       <p>
         {{ datatable['meta_update_date'] ?? '-' }}
       </p>
@@ -102,13 +102,13 @@
   </div>
 </ng-template>
 
-<gn-individuals-info
+<gn-individuals-management-info
   [infoTemplate]="infoTemplate"
   [datatable]="datatable"
-  [infoTitle]="'Individuals.Devices.Titles.Info' | translate: { id: datatable.id_tracking_device }"
-  [objectName]="'devices'"
-  [objectId]="datatable.id_tracking_device"
+  [infoTitle]="'IndividualsManagement.Equipments.Titles.Info' | translate: { id: datatable.id_tracking_equipment }"
+  [objectName]="'equipments'"
+  [objectId]="datatable.id_tracking_equipment"
   [allowedToEdit]="allowedToEdit"
   [allowedToDelete]="allowedToDelete"
   (delete)="onDelete()"
-></gn-individuals-info>
+></gn-individuals-management-info>

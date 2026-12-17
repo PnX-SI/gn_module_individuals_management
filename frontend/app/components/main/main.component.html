@@ -15,7 +15,7 @@
         [active]="rla1.isActive"
         data-qa="individuals-nav"
       >
-        {{ 'Individuals.NavigationTabs.Individuals' | translate }}
+        {{ 'IndividualsManagement.NavigationTabs.Individuals' | translate }}
       </a>
       <a
         mat-tab-link
@@ -25,17 +25,17 @@
         [active]="rla2.isActive"
         data-qa="observations-nav"
       >
-        {{ 'Individuals.NavigationTabs.Observations' | translate }}
+        {{ 'IndividualsManagement.NavigationTabs.Observations' | translate }}
       </a>
       <a
         mat-tab-link
-        [routerLink]="'devices'"
+        [routerLink]="'equipments'"
         routerLinkActive
         #rla4="routerLinkActive"
         [active]="rla4.isActive"
         data-qa="equipment-nav"
       >
-        {{ 'Individuals.NavigationTabs.TrackingDevices' | translate }}
+        {{ 'IndividualsManagement.NavigationTabs.TrackingEquipments' | translate }}
       </a>
     </nav>
     <mat-tab-nav-panel #tabPanel>

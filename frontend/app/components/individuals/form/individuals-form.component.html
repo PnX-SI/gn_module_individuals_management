@@ -5,19 +5,19 @@
 >
   <div class="row mx-0">
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.comment' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.comment' | translate }} :</strong>
       {{ row.comment ?? '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.meta_create_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.meta_create_date' | translate }} :</strong>
       {{ row.meta_create_date }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.meta_update_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.meta_update_date' | translate }} :</strong>
       {{ row.meta_update_date ?? '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.digitiser_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.digitiser_name' | translate }} :</strong>
       {{ row.digitiser_name }}
     </div>
   </div>
@@ -29,21 +29,21 @@
     <!-- INPUT TEXT : individual_name -->
     <div class="form-group w-50">
       <label class="small">
-        {{ 'Individuals.Individuals.Fields.individual_name' | translate }}
+        {{ 'IndividualsManagement.Individuals.Fields.individual_name' | translate }}
       </label>
       <input
         type="text"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('individual_name'))"
         [maxlength]="formConstraints['individual_name'].maxLength"
-        [placeholder]="'Individuals.PlaceHolder.writeText' | translate"
+        [placeholder]="'IndividualsManagement.PlaceHolder.writeText' | translate"
         [class.is-invalid]="form.get('individual_name')?.invalid"
       />
       <small
         class="text-danger d-block d-flex"
         *ngIf="form.get('individual_name')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['individual_name'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['individual_name'].help] | translate }}
       </small>
     </div>
 
@@ -51,7 +51,7 @@
     <pnx-taxonomy
       class="form-group"
       [ngStyle]="{ 'max-width': '300px' }"
-      [label]="'Individuals.Individuals.Filters.cd_nom' | translate"
+      [label]="'IndividualsManagement.Individuals.Filters.cd_nom' | translate"
       [parentFormControl]="$any(form.get('cd_nom'))"
       [idList]="taxonListId"
       [charNumber]="3"
@@ -61,7 +61,7 @@
     <!-- NOMENCLATURE : id_nomenclature_sex -->
     <pnx-nomenclature
       class="form-group"
-      [label]="'Individuals.Individuals.Fields.nomenclature_sex_name' | translate"
+      [label]="'IndividualsManagement.Individuals.Fields.nomenclature_sex_name' | translate"
       [parentFormControl]="$any(form.get('id_nomenclature_sex'))"
       [codeNomenclatureType]="'SEXE'"
       [cdNomenclatures]="['2', '3']"
@@ -74,13 +74,13 @@
       [class.ng-touched]="$any(form.get('active'))?.touched"
       [class.is-required]="$any(form.get('active'))?.hasError('required')"
     >
-      <label class="small">{{ 'Individuals.Individuals.Fields.active' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Individuals.Fields.active' | translate }}</label>
       <div class="form-check">
         <div
           *ngFor="
             let option of [
-              { value: true, label: 'Individuals.Others.Yes' | translate },
-              { value: false, label: 'Individuals.Others.No' | translate }
+              { value: true, label: 'IndividualsManagement.Others.Yes' | translate },
+              { value: false, label: 'IndividualsManagement.Others.No' | translate }
             ]
           "
         >
@@ -101,13 +101,13 @@
 
     <!-- TEXTAREA : comment -->
     <div class="form-group">
-      <label class="small">{{ 'Individuals.Individuals.Fields.comment' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Individuals.Fields.comment' | translate }}</label>
       <textarea
         type="textarea"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('comment'))"
         [maxlength]="formConstraints['comment'].maxLength"
-        [placeholder]="'Individuals.PlaceHolder.writeMore' | translate"
+        [placeholder]="'IndividualsManagement.PlaceHolder.writeMore' | translate"
         [class.is-invalid]="form.get('comment')?.invalid"
       ></textarea>
       <small class="d-flex text-muted">
@@ -119,7 +119,7 @@
         class="text-danger d-block d-flex"
         *ngIf="form.get('comment')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['comment'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['comment'].help] | translate }}
       </small>
     </div>
 
@@ -133,7 +133,7 @@
     <!-- MULTISELECT : MODULES -->
     <pnx-multiselect
       class="form-group"
-      label="{{ 'Individuals.Individuals.Fields.modules' | translate }}"
+      label="{{ 'IndividualsManagement.Individuals.Fields.modules' | translate }}"
       [values]="individualsObjectModules"
       [parentFormControl]="$any(form.get('modules'))"
       keyLabel="label"
@@ -154,16 +154,16 @@
     <!-- LIST : deployment data -->
     <ng-container *ngIf="formAction == 'EDIT'">
       <small class="deployment-title">
-        {{ 'Individuals.Individuals.Fields.deployments' | translate }}
+        {{ 'IndividualsManagement.Individuals.Fields.deployments' | translate }}
       </small>
       <div class="col-12 padding-sm">
         <p class="list-component">
-          <gn-individuals-list
+          <gn-individuals-management-list
             [idFieldName]="'id_deployment'"
             [displayedColumnsParams]="displayedDeploymentsColumnsParams"
             [availableColumnsParams]="availableDeploymentsColumnsParams"
             [dataTable$]="dataTable_deployments$"
-            [fieldsTranslation]="'Individuals.Deployments.Fields'"
+            [fieldsTranslation]="'IndividualsManagement.Deployments.Fields'"
             [contentHeight]="null"
             [datatableColumnsLink]="datatableColumnsLink"
             [allowedToEdit]="allowedToChangeDeployments"
@@ -178,26 +178,26 @@
             (add)="addOrEditDeployment({ id_individual: datatable.id_individual })"
             (edit)="addOrEditDeployment($event)"
             (delete)="deleteDeployment($event.id_deployment)"
-          ></gn-individuals-list>
+          ></gn-individuals-management-list>
         </p>
       </div>
     </ng-container>
 </ng-template>
 
-<gn-individuals-form
+<gn-individuals-management-form
   *ngIf="formAction === 'ADD'; else editMode"
-  [formTitle]="'Individuals.Individuals.Titles.Add' | translate"
+  [formTitle]="'IndividualsManagement.Individuals.Titles.Add' | translate"
   [formTemplate]="formTemplate"
   [formAction]="formAction"
   [allowedToSave]="allowedToSave"
   (save)="onSave()"
   (cancel)="onCancel()"
-></gn-individuals-form>
+></gn-individuals-management-form>
 
 <ng-template #editMode>
-  <gn-individuals-form
+  <gn-individuals-management-form
     [formTitle]="
-      'Individuals.Individuals.Titles.Edit'
+      'IndividualsManagement.Individuals.Titles.Edit'
         | translate: { id: datatable.id_individual, name: datatable.individual_name }
     "
     [formTemplate]="formTemplate"
@@ -205,5 +205,5 @@
     [allowedToSave]="allowedToSave"
     (save)="onSave()"
     (cancel)="onCancel()"
-  ></gn-individuals-form>
+  ></gn-individuals-management-form>
 </ng-template>

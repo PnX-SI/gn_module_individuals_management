@@ -7,20 +7,20 @@ import { ModuleService } from '@geonature/services/module.service';
 import { DataFormService } from '@geonature_common/form/data-form.service';
 
 import {
-  Device,
-  CreateDeviceDto,
-  UpdateDeviceDto,
-  APIDeviceFiltersParams,
-} from '../models/devices.models';
+  Equipment,
+  CreateEquipmentDto,
+  UpdateEquipmentDto,
+  APIEquipmentFiltersParams,
+} from '../models/equipments.models';
 import {
   PaginatedItemCollection,
   APIPaginationParams,
   APISortParams,
 } from '../models/common.models';
-import { DEVICES_DEFAULT_SORT } from '../utils/constants.util';
+import { EQUIPMENTS_DEFAULT_SORT } from '../utils/constants.util';
 
 @Injectable()
-export class DevicesService {
+export class EquipmentsService {
   private _OBJECT_API: string;
   // Désactive l'interceptor global (MyCustomInterceptor) pour que le composant
   // puisse afficher un toast traduit à partir du code d'erreur backend.
@@ -32,15 +32,15 @@ export class DevicesService {
     private _moduleService: ModuleService,
     private _dataFormService: DataFormService
   ) {
-    this._OBJECT_API = `${this._config.API_ENDPOINT}/${this._moduleService.currentModule.module_url}/devices`;
+    this._OBJECT_API = `${this._config.API_ENDPOINT}/${this._moduleService.currentModule.module_url}/equipment`;
   }
 
-  getDevices(
-    params: APIPaginationParams & APIDeviceFiltersParams
-  ): Observable<PaginatedItemCollection<Device>> {
+  getEquipments(
+    params: APIPaginationParams & APIEquipmentFiltersParams
+  ): Observable<PaginatedItemCollection<Equipment>> {
     let httpParams = new HttpParams();
-    params.prop ??= DEVICES_DEFAULT_SORT.prop;
-    params.dir ??= DEVICES_DEFAULT_SORT.dir;
+    params.prop ??= EQUIPMENTS_DEFAULT_SORT.prop;
+    params.dir ??= EQUIPMENTS_DEFAULT_SORT.dir;
 
     Object.keys(params).forEach((key) => {
       if (params[key] != null) {
@@ -48,62 +48,62 @@ export class DevicesService {
       }
     });
 
-    return this._http.get<PaginatedItemCollection<Device>>(`${this._OBJECT_API}`, {
+    return this._http.get<PaginatedItemCollection<Equipment>>(`${this._OBJECT_API}`, {
       params: httpParams,
     });
   }
 
-  getDevice(id_tracking_device: number): Observable<Device> {
-    return this._http.get<Device>(`${this._OBJECT_API}/${id_tracking_device}`);
+  getEquipment(id_tracking_equipment: number): Observable<Equipment> {
+    return this._http.get<Equipment>(`${this._OBJECT_API}/${id_tracking_equipment}`);
   }
 
-  createOrUpdateDevice(
-    device: any,
+  createOrUpdateEquipment(
+    equipment: any,
     formAction: string,
     params: Record<string, string> = {}
-  ): Observable<Device> {
+  ): Observable<Equipment> {
     params['format'] = 'json';
     // Map form to Dto
-    let payload: CreateDeviceDto | UpdateDeviceDto = {
-      id_nomenclature_device_type: device.id_nomenclature_device_type,
-      provider_name: device.provider_name,
-      code: device.code,
-      id_referer: device.id_referer.id_role,
-      comment: device.comment,
+    let payload: CreateEquipmentDto | UpdateEquipmentDto = {
+      id_nomenclature_equipment_type: equipment.id_nomenclature_equipment_type,
+      provider_name: equipment.provider_name,
+      code: equipment.code,
+      id_referer: equipment.id_referer.id_role,
+      comment: equipment.comment,
     };
 
     if (formAction === 'ADD') {
-      return this._http.post<Device>(`${this._OBJECT_API}`, payload, {
+      return this._http.post<Equipment>(`${this._OBJECT_API}`, payload, {
         params: params,
         headers: this._headers,
       });
     } else {
       payload = {
         ...payload,
-        id_tracking_device: device.id_tracking_device,
+        id_tracking_equipment: equipment.id_tracking_equipment,
       };
-      return this._http.put<Device>(`${this._OBJECT_API}/${device.id_tracking_device}`, payload, {
+      return this._http.put<Equipment>(`${this._OBJECT_API}/${equipment.id_tracking_dequipment}`, payload, {
         params: params,
         headers: this._headers,
       });
     }
   }
 
-  deleteDevice(id: number): Observable<Device> {
-    return this._http.delete<Device>(`${this._OBJECT_API}/${id}`);
+  deleteEquipment(id: number): Observable<Equipment> {
+    return this._http.delete<Equipment>(`${this._OBJECT_API}/${id}`);
   }
 
   /**
-   * Export the devices list in the given format, with the same filters and
+   * Export the equipments list in the given format, with the same filters and
    * sort currently applied to the list (no pagination: the backend exports
    * the whole filtered and sorted list, bounded by its own NB_MAX_EXPORT). Triggers a
    * browser download once the file is received.
    *
-   * @param {string} format One of config.INDIVIDUALS_MANAGEMENT.DEVICES.EXPORT_FORMAT
-   * @param {APIDeviceFiltersParams & APISortParams} params Currently applied filters and sorts
-   * @memberof DevicesService
+   * @param {string} format One of config.INDIVIDUALS_MANAGEMENT.EQUIPMENTS.EXPORT_FORMAT
+   * @param {APIEquipmentFiltersParams & APISortParams} params Currently applied filters and sorts
+   * @memberof EquipmentsService
    */
-  exportDevices(format: string, params: APIDeviceFiltersParams & APISortParams): void {
+  exportEquipments(format: string, params: APIEquipmentFiltersParams & APISortParams): void {
     let httpParams = new HttpParams();
     Object.keys(params).forEach((key) => {
       if (params[key] != null && params[key] !== '') {
@@ -118,6 +118,6 @@ export class DevicesService {
       reportProgress: true,
     });
 
-    this._dataFormService.subscribeAndDownload(source, 'devices', format);
+    this._dataFormService.subscribeAndDownload(source, 'equipments', format);
   }
 }

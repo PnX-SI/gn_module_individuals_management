@@ -22,21 +22,19 @@ import { OBSERVATIONS_DEFAULT_SORT, DATATABLE_CONFIG } from '../../utils/constan
 import { convertDateTimeToDateStr } from '../../utils/functions.util';
 
 @Component({
-  selector: 'gn-individuals-observations-map-list',
+  selector: 'gn-individuals-management-observations-map-list',
   templateUrl: 'observations-map-list.component.html',
   standalone: false,
 })
 export class ObservationsMapListComponent implements OnInit, OnDestroy {
   public availableColumnsParams = OBSERVATION_MODEL;
-  public displayedColumnsParams: string[] =
-    this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.LIST_COLUMNS ?? [];
+  public displayedColumnsParams: string[] = [];
   private _datatable$ = new BehaviorSubject<ItemCollection<Observation> | null>(null);
   public datatable$: Observable<ItemCollection<Observation>> = this._datatable$.pipe(
     filter((data): data is ItemCollection<Observation> => data !== null)
   );
   private _destroy$ = new Subject<void>();
-  public nbRowsToDisplay =
-    this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
+  public nbRowsToDisplay = DATATABLE_CONFIG.PER_PAGE_OPTION;
   private _APIPaginationParams: APIPaginationParams = {
     page: 1,
     per_page: this.nbRowsToDisplay,
@@ -53,7 +51,7 @@ export class ObservationsMapListComponent implements OnInit, OnDestroy {
     filter((data): data is FeatureCollection<Observation> => data !== null)
   );
   public defaultFilters: APIObservationFiltersParams = {};
-  public exportFormats: string[] = this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.EXPORT_FORMAT ?? [];
+  public exportFormats: string[] = [];
   public datatableColumnsLink: DatatableColumnLink[] = [
     {
       column_name: 'dataset_name',
@@ -70,6 +68,10 @@ export class ObservationsMapListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.displayedColumnsParams = this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.LIST_COLUMNS ?? [];
+    this.nbRowsToDisplay = this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
+    this.exportFormats = this._config.INDIVIDUALS_MANAGEMENT?.OBSERVATIONS?.EXPORT_FORMAT ?? [];
+
     this._loadData();
     this.defaultFilters = this._APIFiltersParams;
   }

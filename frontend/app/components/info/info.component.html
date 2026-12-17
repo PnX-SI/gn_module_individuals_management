@@ -6,7 +6,7 @@
     </div>
     <div>
       <span
-        [matTooltip]="allowedToEdit?.message ?? ('Individuals.Actions.Edit' | translate)"
+        [matTooltip]="allowedToEdit?.message ?? ('IndividualsManagement.Actions.Edit' | translate)"
         [class.cursor-not-allowed]="!allowedToEdit.access"
       >
         <button
@@ -20,7 +20,7 @@
         </button>
       </span>
       <span
-        [matTooltip]="allowedToDelete?.message ?? ('Individuals.Actions.Delete' | translate)"
+        [matTooltip]="allowedToDelete?.message ?? ('IndividualsManagement.Actions.Delete' | translate)"
         [class.cursor-not-allowed]="!allowedToDelete.access"
       >
         <button

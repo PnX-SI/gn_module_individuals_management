@@ -5,44 +5,44 @@
 >
   <div class="row mx-0">
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.id_tracking_device' | translate }} :</strong>
-      {{ row.id_tracking_device }}
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.id_tracking_equipment' | translate }} :</strong>
+      {{ row.id_tracking_equipment }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.meta_create_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.meta_create_date' | translate }} :</strong>
       {{ row.meta_create_date }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.digitiser_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.digitiser_name' | translate }} :</strong>
       {{ row.digitiser_name }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.provider_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.provider_name' | translate }} :</strong>
       {{ row.provider_name }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.code' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.code' | translate }} :</strong>
       {{ row.code }}
     </div>
     <div class="col-12 col-md-6 px-0">
       <strong>
-        {{ 'Individuals.Devices.Fields.nomenclature_device_type_name' | translate }} :
+        {{ 'IndividualsManagement.Equipments.Fields.nomenclature_equipment_type_name' | translate }} :
       </strong>
-      {{ row.nomenclature_device_type_name }}
+      {{ row.nomenclature_equipment_type_name }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.referer_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.referer_name' | translate }} :</strong>
       {{ row.referer_name }}
     </div>
   </div>
 </ng-template>
 
 <ng-template #filtersTemplate>
-  <gn-individuals-devices-filters (filters)="onFilters($event)"></gn-individuals-devices-filters>
+  <gn-individuals-management-equipments-filters (filters)="onFilters($event)"></gn-individuals-management-equipments-filters>
 </ng-template>
 
-<gn-individuals-list
-  [idFieldName]="'id_tracking_device'"
+<gn-individuals-management-list
+  [idFieldName]="'id_tracking_equipment'"
   [displayedColumnsParams]="displayedColumnsParams"
   [availableColumnsParams]="availableColumnsParams"
   [dataTable$]="datatable$"
@@ -62,4 +62,4 @@
   (edit)="onEdit($event)"
   (delete)="openDeleteModal($event)"
   (export)="onExport($event)"
-></gn-individuals-list>
+></gn-individuals-management-list>

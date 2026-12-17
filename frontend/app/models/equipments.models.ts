@@ -1,9 +1,9 @@
 import { Cruved } from '@geonature/modules/imports/models/cruved.model';
 
 // This model is only used to read data
-export const DEVICE_MODEL = {
-  id_tracking_device: 0,
-  id_nomenclature_device_type: 0,
+export const EQUIPMENT_MODEL = {
+  id_tracking_equipment: 0,
+  id_nomenclature_equipment_type: 0,
   provider_name: '',
   code: '',
   id_referer: 0,
@@ -11,33 +11,33 @@ export const DEVICE_MODEL = {
   id_digitiser: 0,
   meta_create_date: '',
   meta_update_date: '',
-  nomenclature_device_type_name: '',
+  nomenclature_equipment_type_name: '',
   last_individual_equipped_name: '',
   referer_name: '',
   digitiser_name: '',
   deployments: '',
-  device_label: '',
+  equipment_label: '',
 };
 
-export type Device = typeof DEVICE_MODEL & { cruved: Cruved };
+export type Equipment = typeof EQUIPMENT_MODEL & { cruved: Cruved };
 
-export interface APIDeviceFiltersParams {
+export interface APIEquipmentFiltersParams {
   // This line help to use
   // $event: {
-  //   key: keyof APIDeviceFiltersParams;
+  //   key: keyof APIEquipmentFiltersParams;
   //   value: string | number | undefined;
   // }
   [key: string]: string | number | undefined;
 
   cd_nom?: number;
-  id_nomenclature_device_type?: number;
+  id_nomenclature_equipment_type?: number;
   provider_name?: string;
   id_referer?: number;
 }
 
 // This model is only used to POST data to the API (dto = data transfer object)
-export interface CreateDeviceDto {
-  id_nomenclature_device_type: number;
+export interface CreateEquipmentDto {
+  id_nomenclature_equipment_type: number;
   provider_name: string;
   code: string;
   id_referer: number;
@@ -45,6 +45,6 @@ export interface CreateDeviceDto {
 }
 
 // This model is only used to PUT data to the API (dto = data transfer object)
-export interface UpdateDeviceDto extends CreateDeviceDto {
-  id_tracking_device: number;
+export interface UpdateEquipmentDto extends CreateEquipmentDto {
+  id_tracking_equipment: number;
 }

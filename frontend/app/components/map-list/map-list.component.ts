@@ -29,7 +29,7 @@ import { CONTENT_CONFIG, MAP_CONFIG } from '../../utils/constants.util';
 import { calcContentHeight } from '../../utils/functions.util';
 
 @Component({
-  selector: 'gn-individuals-map-list',
+  selector: 'gn-individuals-management-map-list',
   templateUrl: 'map-list.component.html',
   styleUrls: ['map-list.component.scss'],
   standalone: false,
@@ -96,7 +96,7 @@ export class MapListComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     // No geometry default message translation
     if (!this.noGeometryMessage) {
-      this._translate.get('Individuals.Messages.NoGeometry').subscribe((translations) => {
+      this._translate.get('IndividualsManagement.Messages.NoGeometry').subscribe((translations) => {
         this.noGeometryMessage = translations;
       });
     }

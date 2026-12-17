@@ -3,55 +3,55 @@
     <!-- NOMENCLATURE : id_nomenclature_deployment_type -->
     <pnx-nomenclature
       class="form-group"
-      [label]="'Individuals.Deployments.Fields.deployment_type_name' | translate"
+      [label]="'IndividualsManagement.Deployments.Fields.deployment_type_name' | translate"
       [parentFormControl]="$any(form.get('id_nomenclature_deployment_type'))"
       [codeNomenclatureType]="'TYPE_DISPO_SUIVI'"
-      ($currentCdNomenclature)="toogleTrakingDevice($event)"
+      ($currentCdNomenclature)="toogleTrakingEquipment($event)"
     ></pnx-nomenclature>
 
-    <!-- AUTOCOMPLETE : id_tracking_device -->
+    <!-- AUTOCOMPLETE : id_tracking_equipment -->
     <pnx-autocomplete
-      [apiEndPoint]="devicesApiEndPoint + '?id_nomenclature_device_type=' + currentDeviceType"
+      [apiEndPoint]="equipmentsApiEndPoint + '?id_nomenclature_equipment_type=' + currentEquipmentType"
       [queryParamSearch]="'search'"
-      [parentFormControl]="$any(form.get('id_tracking_device'))"
-      [formatter]="devicesFormatter"
+      [parentFormControl]="$any(form.get('id_tracking_equipment'))"
+      [formatter]="equipmentsFormatter"
       [othersGetParams]=""
-      keyValue="device_label"
-      [label]="'Individuals.Devices.Fields.device_label' | translate"
-      [placeholder]="'Individuals.PlaceHolder.firstLetters' | translate"
+      keyValue="equipment_label"
+      [label]="'IndividualsManagement.Equipments.Fields.equipment_label' | translate"
+      [placeholder]="'IndividualsManagement.PlaceHolder.firstLetters' | translate"
       class="'w-50'"
     ></pnx-autocomplete>
 
     <!-- INPUT TEXT : marking_code -->
     <div class="form-group w-50">
-      <label class="small">{{ 'Individuals.Deployments.Fields.marking_code' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Deployments.Fields.marking_code' | translate }}</label>
       <input
         type="text"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('marking_code'))"
         [maxlength]="formConstraints['marking_code'].maxLength"
-        [placeholder]="'Individuals.PlaceHolder.writeText' | translate"
+        [placeholder]="'IndividualsManagement.PlaceHolder.writeText' | translate"
         [class.is-invalid]="form.get('marking_code')?.invalid"
       />
       <small
         class="text-danger d-block d-flex"
         *ngIf="form.get('marking_code')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['marking_code'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['marking_code'].help] | translate }}
       </small>
     </div>
 
     <!-- NOMENCLATURE : id_nomenclature_deployment_location -->
     <pnx-nomenclature
       class="form-group"
-      [label]="'Individuals.Deployments.Fields.deployment_location_name' | translate"
+      [label]="'IndividualsManagement.Deployments.Fields.deployment_location_name' | translate"
       [parentFormControl]="$any(form.get('id_nomenclature_deployment_location'))"
       [codeNomenclatureType]="'LOC_DISPO_SUIVI'"
     ></pnx-nomenclature>
 
     <!-- INPUT DATE : install_date -->
     <div class="form-group">
-      <small>{{ 'Individuals.Deployments.Fields.install_date' | translate }}</small>
+      <small>{{ 'IndividualsManagement.Deployments.Fields.install_date' | translate }}</small>
       <input
         class="form-control form-control-sm"
         type="date"
@@ -63,13 +63,13 @@
         class="text-danger d-block d-flex"
         *ngIf="form.hasError('invalidStartDate')"
       >
-        {{ 'Individuals.Messages.startDateNOK' | translate }}
+        {{ 'IndividualsManagement.Messages.startDateNOK' | translate }}
       </small>
     </div>
 
     <!-- INPUT DATE : removal_date -->
     <div class="form-group">
-      <small>{{ 'Individuals.Deployments.Fields.removal_date' | translate }}</small>
+      <small>{{ 'IndividualsManagement.Deployments.Fields.removal_date' | translate }}</small>
       <input
         class="form-control form-control-sm"
         type="date"
@@ -81,19 +81,19 @@
         class="text-danger d-block d-flex"
         *ngIf="form.hasError('invalidEndDate')"
       >
-        {{ 'Individuals.Messages.endDateNOK' | translate }}
+        {{ 'IndividualsManagement.Messages.endDateNOK' | translate }}
       </small>
     </div>
 
     <!-- TEXTAREA : comment -->
     <div class="form-group w-100">
-      <label class="small">{{ 'Individuals.Deployments.Fields.comment' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Deployments.Fields.comment' | translate }}</label>
       <textarea
         type="textarea"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('comment'))"
         [maxlength]="formConstraints['comment'].maxLength"
-        [placeholder]="'Individuals.PlaceHolder.writeMore' | translate"
+        [placeholder]="'IndividualsManagement.PlaceHolder.writeMore' | translate"
         [class.is-invalid]="form.get('comment')?.invalid"
       ></textarea>
       <small class="d-flex text-muted">
@@ -105,29 +105,29 @@
         class="text-danger d-block d-flex"
         *ngIf="form.get('comment')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['comment'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['comment'].help] | translate }}
       </small>
     </div>
   </div>
 </ng-template>
 
-<gn-individuals-form
+<gn-individuals-management-form
   *ngIf="formAction === 'ADD'; else editMode"
-  [formTitle]="'Individuals.Deployments.Titles.Add' | translate"
+  [formTitle]="'IndividualsManagement.Deployments.Titles.Add' | translate"
   [formTemplate]="formTemplate"
   [formAction]="formAction"
   [allowedToSave]="{
     id: 0,
     access: form.valid,
-    message: form.valid ? true : ('Individuals.Errors.FormInvalid' | translate)
+    message: form.valid ? true : ('IndividualsManagement.Errors.FormInvalid' | translate)
   }"
   (save)="onSave()"
   (cancel)="onCancel()"
-></gn-individuals-form>
+></gn-individuals-management-form>
 
 <ng-template #editMode>
-  <gn-individuals-form
-    [formTitle]="'Individuals.Deployments.Titles.Edit' | translate: { id: datatable.id_deployment }"
+  <gn-individuals-management-form
+    [formTitle]="'IndividualsManagement.Deployments.Titles.Edit' | translate: { id: datatable.id_deployment }"
     [formTemplate]="formTemplate"
     [formAction]="formAction"
     [allowedToSave]="{
@@ -136,10 +136,10 @@
       message: form.dirty
         ? form.valid
           ? null
-          : ('Individuals.Errors.FormInvalid' | translate)
-        : ('Individuals.Errors.FormNotModified' | translate)
+          : ('IndividualsManagement.Errors.FormInvalid' | translate)
+        : ('IndividualsManagement.Errors.FormNotModified' | translate)
     }"
     (save)="onSave()"
     (cancel)="onCancel()"
-  ></gn-individuals-form>
+  ></gn-individuals-management-form>
 </ng-template>

@@ -27,7 +27,7 @@ import { ModalComponent } from '../../modal/modal.component';
 import { DeploymentsFormComponent } from '../../deployments-form/deployments-form.component';
 import { DatasetsComponent } from '@geonature/GN2CommonModule/form/datasets/datasets.component';
 @Component({
-  selector: 'gn-individuals-individuals-form',
+  selector: 'gn-individuals-management-individuals-form',
   templateUrl: 'individuals-form.component.html',
   standalone: false,
 })
@@ -49,9 +49,9 @@ export class IndividualsFormComponent implements OnInit {
   private _destroy$ = new Subject<void>();
   public datatableColumnsLink: DatatableColumnLink[] = [
     {
-      column_name: 'tracking_device_info',
-      link_prefix: '/individuals/devices/info',
-      id_field_name: 'id_tracking_device',
+      column_name: 'tracking_equipment_info',
+      link_prefix: '/individuals/equipments/info',
+      id_field_name: 'id_tracking_equipment',
       target: undefined,
     },
   ];
@@ -201,9 +201,9 @@ export class IndividualsFormComponent implements OnInit {
         // Get permissions tranlations
         switchMap(() =>
           this._translate.get([
-            'Individuals.ApiErrors.InsufficientPermissions',
-            'Individuals.Errors.FormInvalid',
-            'Individuals.Errors.FormNotModified',
+            'IndividualsManagement.ApiErrors.InsufficientPermissions',
+            'IndividualsManagement.Errors.FormInvalid',
+            'IndividualsManagement.Errors.FormNotModified',
           ])
         ),
         // Set Permissions
@@ -256,14 +256,14 @@ export class IndividualsFormComponent implements OnInit {
   deleteDeployment(id_deployment: number) {
     this._deploymentsService.deleteDeployment(id_deployment).subscribe({
       next: () => {
-        this._commonService.translateToaster('info', 'Individuals.Deployments.Messages.Deleted', {
+        this._commonService.translateToaster('info', 'IndividualsManagement.Deployments.Messages.Deleted', {
           id: id_deployment,
         });
         this._loadDeploymentData();
       },
       error: (err) => {
         const msg = err.name + ':' + err.message || JSON.stringify(err);
-        this._commonService.translateToaster('error', 'Individuals.Deployments.Errors.DeletedNOK', {
+        this._commonService.translateToaster('error', 'IndividualsManagement.Deployments.Errors.DeletedNOK', {
           id: id_deployment,
           error: msg,
         });
@@ -308,8 +308,8 @@ export class IndividualsFormComponent implements OnInit {
       next: (result: Individual) => {
         const successKey =
           this.formAction === 'ADD'
-            ? 'Individuals.Individuals.Messages.Added'
-            : 'Individuals.Individuals.Messages.Edited';
+            ? 'IndividualsManagement.Individuals.Messages.Added'
+            : 'IndividualsManagement.Individuals.Messages.Edited';
         this._commonService.translateToaster('info', successKey, {
           name: result.individual_name,
           id: result.id_individual,
@@ -324,8 +324,8 @@ export class IndividualsFormComponent implements OnInit {
             ? { id: this.datatable.id_individual, name: this.datatable.individual_name }
             : {},
           this.formAction === 'ADD'
-            ? 'Individuals.Individuals.Errors.AddedNOK'
-            : 'Individuals.Individuals.Errors.EditedNOK'
+            ? 'IndividualsManagement.Individuals.Errors.AddedNOK'
+            : 'IndividualsManagement.Individuals.Errors.EditedNOK'
         );
       },
     });
@@ -380,7 +380,7 @@ export class IndividualsFormComponent implements OnInit {
         message:
           (datatable.cruved?.U ?? false)
             ? null
-            : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+            : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
       };
     } else {
       // Add mode
@@ -390,7 +390,7 @@ export class IndividualsFormComponent implements OnInit {
         access: currentObject?.cruved?.C == 0 ? false : true,
         message:
           currentObject?.cruved?.C == 0
-            ? this._translate.instant('Individuals.ApiErrors.InsufficientPermissions')
+            ? this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions')
             : null,
       };
     }
@@ -398,10 +398,10 @@ export class IndividualsFormComponent implements OnInit {
     if (this.allowedToSave.access) {
       if (!this.form.valid) {
         this.allowedToSave.access = false;
-        this.allowedToSave.message = this._translate.instant('Individuals.Errors.FormInvalid');
+        this.allowedToSave.message = this._translate.instant('IndividualsManagement.Errors.FormInvalid');
       } else if (this.formAction === 'EDIT' && !this.form.dirty) {
         this.allowedToSave.access = false;
-        this.allowedToSave.message = this._translate.instant('Individuals.Errors.FormNotModified');
+        this.allowedToSave.message = this._translate.instant('IndividualsManagement.Errors.FormNotModified');
       }
     }
 
@@ -413,7 +413,7 @@ export class IndividualsFormComponent implements OnInit {
         message:
           (datatable.cruved?.U ?? false)
             ? null
-            : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+            : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
       };
 
       this.allowedToChangeDeployments = {};
@@ -425,7 +425,7 @@ export class IndividualsFormComponent implements OnInit {
           access: datatable.cruved?.U ?? false,
           message:
             (datatable.cruved?.U ?? false)
-              ? this._translate.instant('Individuals.ApiErrors.InsufficientPermissions')
+              ? this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions')
               : null,
         };
       });

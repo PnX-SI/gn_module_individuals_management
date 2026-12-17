@@ -10,10 +10,10 @@ import { IndividualsFormComponent } from './components/individuals/form/individu
 
 import { ObservationsMapListComponent } from './components/observations-map-list/observations-map-list.component';
 
-import { DevicesListComponent } from './components/devices/list/devices-list.component';
-import { DevicesInfoComponent } from './components/devices/info/devices-info.component';
-import { DevicesFormComponent } from './components/devices/form/devices-form.component';
-import { DeviceResolver } from './resolvers/devices.resolver';
+import { EquipmentsListComponent } from './components/equipments/list/equipments-list.component';
+import { EquipmentsInfoComponent } from './components/equipments/info/equipments-info.component';
+import { EquipmentsFormComponent } from './components/equipments/form/equipments-form.component';
+import { EquipmentResolver } from './resolvers/equipments.resolver';
 
 export const routes: Routes = [
   {
@@ -48,22 +48,22 @@ export const routes: Routes = [
         component: ObservationsMapListComponent,
       },
       {
-        path: 'devices',
-        component: DevicesListComponent,
+        path: 'equipments',
+        component: EquipmentsListComponent,
       },
       {
-        path: 'devices/form',
-        component: DevicesFormComponent,
+        path: 'equipments/form',
+        component: EquipmentsFormComponent,
       },
       {
-        path: 'devices/form/:id_tracking_device',
-        component: DevicesFormComponent,
-        resolve: { datatable: DeviceResolver },
+        path: 'equipments/form/:id_tracking_equipment',
+        component: EquipmentsFormComponent,
+        resolve: { datatable: EquipmentResolver },
       },
       {
-        path: 'devices/info/:id_tracking_device',
-        component: DevicesInfoComponent,
-        resolve: { datatable: DeviceResolver },
+        path: 'equipments/info/:id_tracking_equipment',
+        component: EquipmentsInfoComponent,
+        resolve: { datatable: EquipmentResolver },
       },
     ],
   },

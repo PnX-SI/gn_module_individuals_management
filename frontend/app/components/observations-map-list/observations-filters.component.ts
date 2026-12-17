@@ -18,7 +18,7 @@ import { APIObservationFiltersParams } from '../../models/observations.models';
 import { INDIVIDUALS_FORM_CONSTRAINTS } from '../../utils/constants.util';
 
 @Component({
-  selector: 'gn-individuals-observations-filters',
+  selector: 'gn-individuals-management-observations-filters',
   templateUrl: 'observations-filters.component.html',
   styleUrls: ['observations-filters.component.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -33,7 +33,7 @@ export class ObservationsFiltersComponent implements OnInit, OnDestroy {
 
   public filtersForm!: FormGroup;
   public formConstraints: Record<string, FormConstraint> = INDIVIDUALS_FORM_CONSTRAINTS;
-  public taxonListId: string = this._config.INDIVIDUALS_MANAGEMENT.GLOBAL.ID_TAXON_LIST;
+  public taxonListId: string = "";
   private _destroy$ = new Subject<void>();
 
   constructor(
@@ -42,6 +42,7 @@ export class ObservationsFiltersComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.taxonListId = this._config.INDIVIDUALS_MANAGEMENT.GLOBAL.ID_TAXON_LIST;
     // Form initialization
     this.filtersForm = this._fb.group({
       cd_nom: [null, null],

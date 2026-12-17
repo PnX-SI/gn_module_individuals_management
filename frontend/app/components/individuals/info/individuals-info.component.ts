@@ -44,7 +44,7 @@ import { DeploymentsFormComponent } from '../../deployments-form/deployments-for
 import { MediaService } from '@geonature/GN2CommonModule/service/media.service';
 
 @Component({
-  selector: 'gn-individuals-individuals-info',
+  selector: 'gn-individuals-management-individuals-info',
   templateUrl: 'individuals-info.component.html',
   styleUrls: ['individuals-info.component.scss'],
   // SCSS used only in this component and not in the global CSS
@@ -75,9 +75,9 @@ export class IndividualsInfoComponent implements OnInit {
   public additionalFields: Array<any> = [];
   public datatableColumnsLink: DatatableColumnLink[] = [
     {
-      column_name: 'tracking_device_info',
-      link_prefix: '/individuals/devices/info',
-      id_field_name: 'id_tracking_device',
+      column_name: 'tracking_equipment_info',
+      link_prefix: '/individuals/equipments/info',
+      id_field_name: 'id_tracking_equipment',
       target: undefined,
     },
   ];
@@ -169,9 +169,9 @@ export class IndividualsInfoComponent implements OnInit {
     // To be sure to wait translations before setting permissions
     this._translate
       .get([
-        'Individuals.ApiErrors.InsufficientPermissions',
-        'Individuals.ApiErrors.HasObservation',
-        'Individuals.ApiErrors.HasDeployment',
+        'IndividualsManagement.ApiErrors.InsufficientPermissions',
+        'IndividualsManagement.ApiErrors.HasObservation',
+        'IndividualsManagement.ApiErrors.HasDeployment',
       ])
       .subscribe(() => {
         this._setPermissions();
@@ -274,7 +274,7 @@ export class IndividualsInfoComponent implements OnInit {
   deleteDeployment(id_deployment: number) {
     this._deploymentsService.deleteDeployment(id_deployment).subscribe({
       next: () => {
-        this._commonService.translateToaster('info', 'Individuals.Deployments.Messages.Deleted', {
+        this._commonService.translateToaster('info', 'IndividualsManagement.Deployments.Messages.Deleted', {
           id: id_deployment,
         });
         this._loadDeploymentData();
@@ -282,7 +282,7 @@ export class IndividualsInfoComponent implements OnInit {
       },
       error: (err) => {
         const msg = err.name + ':' + err.message || JSON.stringify(err);
-        this._commonService.translateToaster('error', 'Individuals.Deployments.Errors.DeletedNOK', {
+        this._commonService.translateToaster('error', 'IndividualsManagement.Deployments.Errors.DeletedNOK', {
           id: id_deployment,
           error: msg,
         });
@@ -293,7 +293,7 @@ export class IndividualsInfoComponent implements OnInit {
   onDelete(): void {
     this._service.deleteIndividual(this.datatable.id_individual).subscribe({
       next: (res) => {
-        this._commonService.translateToaster('info', 'Individuals.Individuals.Messages.Deleted', {
+        this._commonService.translateToaster('info', 'IndividualsManagement.Individuals.Messages.Deleted', {
           id: this.datatable.id_individual,
           name: this.datatable.individual_name,
         });
@@ -301,7 +301,7 @@ export class IndividualsInfoComponent implements OnInit {
       },
       error: (err) => {
         const msg = err.name + ':' + err.message || JSON.stringify(err);
-        this._commonService.translateToaster('error', 'Individuals.Individuals.Errors.DeletedNOK', {
+        this._commonService.translateToaster('error', 'IndividualsManagement.Individuals.Errors.DeletedNOK', {
           id: this.datatable.id_individual,
           name: this.datatable.individual_name,
           error: msg,
@@ -337,7 +337,7 @@ export class IndividualsInfoComponent implements OnInit {
       message:
         (this.datatable.cruved?.U ?? false)
           ? null
-          : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+          : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
     };
 
     // Deployment access rights are the same as the individual edit access rights
@@ -360,7 +360,7 @@ export class IndividualsInfoComponent implements OnInit {
       message:
         (this.datatable.cruved?.D ?? false)
           ? null
-          : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+          : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
     };
 
     // Check if individual has observations, if yes : no access
@@ -368,7 +368,7 @@ export class IndividualsInfoComponent implements OnInit {
       if (this.datatable.last_observation_date) {
         this.allowedToDelete.access = false;
         this.allowedToDelete.message = this._translate.instant(
-          'Individuals.ApiErrors.HasObservation'
+          'IndividualsManagement.ApiErrors.HasObservation'
         );
       } else {
         // Check if individual has deployments, if yes : no access
@@ -376,7 +376,7 @@ export class IndividualsInfoComponent implements OnInit {
           if (deployments.items.length > 0) {
             this.allowedToDelete.access = false;
             this.allowedToDelete.message = this._translate.instant(
-              'Individuals.ApiErrors.HasDeployment'
+              'IndividualsManagement.ApiErrors.HasDeployment'
             );
           }
         });

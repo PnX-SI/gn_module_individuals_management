@@ -6,7 +6,7 @@
     <div>
       <button
         mat-mini-fab
-        [matTooltip]="'Individuals.Actions.Cancel' | translate"
+        [matTooltip]="'IndividualsManagement.Actions.Cancel' | translate"
         class="mr-1 bg-secondary text-white border-0"
         type="button"
         [disabled]="false"
@@ -15,12 +15,12 @@
         <mat-icon>close</mat-icon>
       </button>
       <span
-        [matTooltip]="allowedToSave.message ?? ('Individuals.Actions.Save' | translate)"
+        [matTooltip]="allowedToSave.message ?? ('IndividualsManagement.Actions.Save' | translate)"
         [class.cursor-not-allowed]="!allowedToSave.access"
       >
         <button
           mat-mini-fab
-          [matTooltip]="'Individuals.Actions.Save' | translate"
+          [matTooltip]="'IndividualsManagement.Actions.Save' | translate"
           class="mr-1 bg-success text-white border-0"
           type="button"
           [disabled]="!allowedToSave.access"

@@ -28,7 +28,7 @@ import { INDIVIDUALS_DEFAULT_SORT, DATATABLE_CONFIG } from '../../../utils/const
 import { ModalComponent } from '../../modal/modal.component';
 
 @Component({
-  selector: 'gn-individuals-individuals-map-list',
+  selector: 'gn-individuals-management-individuals-map-list',
   templateUrl: 'individuals-map-list.component.html',
   standalone: false,
 })
@@ -80,13 +80,13 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
     // To be sure to wait translations before setting permissions
     this._translate
       .get([
-        'Individuals.Individuals.Titles.Delete',
-        'Individuals.Individuals.Fields.individual_name',
-        'Individuals.Individuals.Fields.taxref_nom_vern',
-        'Individuals.Individuals.Fields.nomenclature_sex_name',
-        'Individuals.ApiErrors.InsufficientPermissions',
-        'Individuals.ApiErrors.HasObservation',
-        'Individuals.ApiErrors.HasDeployment',
+        'IndividualsManagement.Individuals.Titles.Delete',
+        'IndividualsManagement.Individuals.Fields.individual_name',
+        'IndividualsManagement.Individuals.Fields.taxref_nom_vern',
+        'IndividualsManagement.Individuals.Fields.nomenclature_sex_name',
+        'IndividualsManagement.ApiErrors.InsufficientPermissions',
+        'IndividualsManagement.ApiErrors.HasObservation',
+        'IndividualsManagement.ApiErrors.HasDeployment',
       ])
       .subscribe(() => {
         this._setPermissions();
@@ -178,13 +178,13 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
     const modalRef = this._ngbModal.open(ModalComponent);
 
     modalRef.componentInstance.title = this._translate.instant(
-      'Individuals.Individuals.Titles.Delete',
+      'IndividualsManagement.Individuals.Titles.Delete',
       { id: this.selectedRows[0].id_individual, name: this.selectedRows[0].individual_name }
     );
     modalRef.componentInstance.bodyHTML = `
-        ${this._translate.instant('Individuals.Individuals.Fields.individual_name')} : ${this.selectedRows[0].individual_name}<br>
-        ${this._translate.instant('Individuals.Individuals.Fields.taxref_nom_vern')} : ${this.selectedRows[0].taxref_nom_vern}<br>
-        ${this._translate.instant('Individuals.Individuals.Fields.nomenclature_sex_name')} : ${this.selectedRows[0].nomenclature_sex_name}<br>
+        ${this._translate.instant('IndividualsManagement.Individuals.Fields.individual_name')} : ${this.selectedRows[0].individual_name}<br>
+        ${this._translate.instant('IndividualsManagement.Individuals.Fields.taxref_nom_vern')} : ${this.selectedRows[0].taxref_nom_vern}<br>
+        ${this._translate.instant('IndividualsManagement.Individuals.Fields.nomenclature_sex_name')} : ${this.selectedRows[0].nomenclature_sex_name}<br>
       `;
     modalRef.componentInstance.validateButtonType = 'delete';
     modalRef.componentInstance.validate.subscribe((id: number) => {
@@ -229,7 +229,7 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
       const selectedId = this.selectedRows[0].id_individual;
       this._individualsService.deleteIndividual(selectedId).subscribe({
         next: (res) => {
-          this._commonService.translateToaster('info', 'Individuals.Individuals.Messages.Deleted', {
+          this._commonService.translateToaster('info', 'IndividualsManagement.Individuals.Messages.Deleted', {
             id: selectedId,
           });
           this._loadData();
@@ -238,7 +238,7 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
           this._errorHandler.handleHttpError(
             err,
             { id: selectedId },
-            'Individuals.Individuals.ApiErrors'
+            'IndividualsManagement.Individuals.ApiErrors'
           );
         },
       });
@@ -326,7 +326,7 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
         access: currentObject?.cruved?.C == 0 ? false : true,
         message:
           currentObject?.cruved?.C == 0
-            ? this._translate.instant('Individuals.ApiErrors.InsufficientPermissions')
+            ? this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions')
             : null,
       };
 
@@ -338,7 +338,7 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
           message:
             (item.cruved?.U ?? false)
               ? null
-              : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+              : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
         };
 
         // Delete access
@@ -348,7 +348,7 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
           message:
             (item.cruved?.D ?? false)
               ? null
-              : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+              : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
         };
 
         if (this.allowedToDelete[item.id_individual].access) {
@@ -356,17 +356,17 @@ export class IndividualsMapListComponent implements OnInit, OnDestroy {
           if (item.last_observation_date) {
             this.allowedToDelete[item.id_individual].access = false;
             this.allowedToDelete[item.id_individual].message = this._translate.instant(
-              'Individuals.ApiErrors.HasObservation'
+              'IndividualsManagement.ApiErrors.HasObservation'
             );
           }
           // Not allowed to delete if deployments exists
           else if (
-            Object.keys(item.deployed_devices).length > 0 ||
+            Object.keys(item.deployed_equipments).length > 0 ||
             Object.keys(item.deployed_markings).length > 0
           ) {
             this.allowedToDelete[item.id_individual].access = false;
             this.allowedToDelete[item.id_individual].message = this._translate.instant(
-              'Individuals.ApiErrors.HasDeployment'
+              'IndividualsManagement.ApiErrors.HasDeployment'
             );
           }
         }

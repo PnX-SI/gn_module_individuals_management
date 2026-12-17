@@ -58,7 +58,7 @@ export const DEPLOYMENTS_FORM_CONSTRAINTS = {
 
 export const OBSERVATIONS_DEFAULT_SORT = { prop: 'date_min', dir: 'asc' };
 
-export const DEVICE_FORM_CONSTRAINTS = {
+export const EQUIPMENTS_FORM_CONSTRAINTS = {
   provider_name: {
     maxLength: 50,
     pattern: '^[a-zA-ZÀ-ÖØ-öø-ÿ0-9 _-]*$',
@@ -76,4 +76,4 @@ export const DEVICE_FORM_CONSTRAINTS = {
   },
 };
 
-export const DEVICES_DEFAULT_SORT = { prop: 'meta_create_date', dir: 'desc' };
+export const EQUIPMENTS_DEFAULT_SORT = { prop: 'meta_create_date', dir: 'desc' };

@@ -1,69 +1,69 @@
 <ng-template #formTemplate>
   <div class="col-6 padding-sm">
-    <!-- NOMENCLATURE : id_nomenclature_device_type -->
+    <!-- NOMENCLATURE : id_nomenclature_equipment_type -->
     <pnx-nomenclature
       class="form-group w-50"
-      [label]="'Individuals.Devices.Fields.id_nomenclature_device_type' | translate"
-      [parentFormControl]="$any(form.get('id_nomenclature_device_type'))"
+      [label]="'IndividualsManagement.Equipments.Fields.id_nomenclature_equipment_type' | translate"
+      [parentFormControl]="$any(form.get('id_nomenclature_equipment_type'))"
       [codeNomenclatureType]="'TYPE_DISPO_SUIVI'"
     ></pnx-nomenclature>
 
     <!-- INPUT TEXT : code -->
     <div class="form-group w-50">
-      <label class="small">{{ 'Individuals.Devices.Fields.code' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Equipments.Fields.code' | translate }}</label>
       <input
         type="text"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('code'))"
         [maxlength]="formConstraints['code'].maxLength"
-        [placeholder]="'Individuals.Devices.PlaceHolder.code' | translate"
+        [placeholder]="'IndividualsManagement.Equipments.PlaceHolder.code' | translate"
         [class.is-invalid]="form.get('code')?.invalid"
       />
       <small
         class="text-danger d-block d-flex"
         *ngIf="form.get('code')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['code'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['code'].help] | translate }}
       </small>
     </div>
 
     <!-- INPUT TEXT : provider_name -->
     <div class="form-group w-50">
-      <label class="small">{{ 'Individuals.Devices.Fields.provider_name' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Equipments.Fields.provider_name' | translate }}</label>
       <input
         type="text"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('provider_name'))"
         [maxlength]="formConstraints['provider_name'].maxLength"
-        [placeholder]="'Individuals.Devices.PlaceHolder.provider_name' | translate"
+        [placeholder]="'IndividualsManagement.Equipments.PlaceHolder.provider_name' | translate"
         [class.is-invalid]="form.get('provider_name')?.invalid"
       />
       <small
         class="text-danger d-block d-flex"
         *ngIf="form.get('provider_name')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['provider_name'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['provider_name'].help] | translate }}
       </small>
     </div>
 
     <!-- OBSERVERS : id_referer -->
     <pnx-observers
       class="form-group"
-      [label]="'Individuals.Devices.Fields.id_referer' | translate"
+      [label]="'IndividualsManagement.Equipments.Fields.id_referer' | translate"
       [parentFormControl]="$any(form.get('id_referer'))"
       [bindAllItem]="true"
-      [placeHolder]="'Individuals.Devices.PlaceHolder.id_referer' | translate"
+      [placeHolder]="'IndividualsManagement.Equipments.PlaceHolder.id_referer' | translate"
     ></pnx-observers>
 
     <!-- TEXTAREA : comment -->
     <div class="form-group w-100">
-      <label class="small">{{ 'Individuals.Devices.Fields.comment' | translate }}</label>
+      <label class="small">{{ 'IndividualsManagement.Equipments.Fields.comment' | translate }}</label>
       <textarea
         type="textarea"
         class="form-control form-control-sm"
         [formControl]="$any(form.get('comment'))"
         [maxlength]="formConstraints['comment'].maxLength"
-        [placeholder]="'Individuals.PlaceHolder.writeMore' | translate"
+        [placeholder]="'IndividualsManagement.PlaceHolder.writeMore' | translate"
         [class.is-invalid]="form.get('comment')?.invalid"
       ></textarea>
       <small class="d-flex text-muted">
@@ -75,29 +75,29 @@
         class="text-danger d-block d-flex"
         *ngIf="form.get('comment')?.errors?.['pattern']"
       >
-        {{ 'Individuals.Errors.' + [formConstraints['comment'].help] | translate }}
+        {{ 'IndividualsManagement.Errors.' + [formConstraints['comment'].help] | translate }}
       </small>
     </div>
   </div>
 </ng-template>
 
-<gn-individuals-form
+<gn-individuals-management-form
   *ngIf="formAction === 'ADD'; else editMode"
-  [formTitle]="'Individuals.Devices.Titles.Add' | translate"
+  [formTitle]="'IndividualsManagement.Equipments.Titles.Add' | translate"
   [formTemplate]="formTemplate"
   [formAction]="formAction"
   [allowedToSave]="allowedToSave"
   (cancel)="onCancel()"
   (save)="onSave()"
-></gn-individuals-form>
+></gn-individuals-management-form>
 
 <ng-template #editMode>
-  <gn-individuals-form
-    [formTitle]="'Individuals.Devices.Titles.Edit' | translate: { id: deviceId }"
+  <gn-individuals-management-form
+    [formTitle]="'IndividualsManagement.Equipments.Titles.Edit' | translate: { id: equipmentId }"
     [formTemplate]="formTemplate"
     [formAction]="formAction"
     [allowedToSave]="allowedToSave"
     (cancel)="onCancel()"
     (save)="onSave()"
-  ></gn-individuals-form>
+  ></gn-individuals-management-form>
 </ng-template>

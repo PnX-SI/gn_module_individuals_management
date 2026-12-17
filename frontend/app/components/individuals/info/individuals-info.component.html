@@ -5,19 +5,19 @@
 >
   <div class="row mx-0">
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.comment' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.comment' | translate }} :</strong>
       {{ row.comment ?? '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.meta_create_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.meta_create_date' | translate }} :</strong>
       {{ row.meta_create_date }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Deployments.Fields.meta_update_date' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Deployments.Fields.meta_update_date' | translate }} :</strong>
       {{ row.meta_update_date ?? '-' }}
     </div>
     <div class="col-12 col-md-6 px-0">
-      <strong>{{ 'Individuals.Devices.Fields.digitiser_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Equipments.Fields.digitiser_name' | translate }} :</strong>
       {{ row.digitiser_name }}
     </div>
   </div>
@@ -30,31 +30,31 @@
 >
   <div class="content row">
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.individual_name' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.individual_name' | translate }}</h3>
       <p>
         {{ datatable['individual_name'] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.taxref_nom_vern' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.taxref_nom_vern' | translate }}</h3>
       <p>{{ datatable['nom_vern'] }} ( {{ datatable['lb_nom'] }})</p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
       <h3 class="text-muted">
-        {{ 'Individuals.Individuals.Fields.nomenclature_sex_name' | translate }}
+        {{ 'IndividualsManagement.Individuals.Fields.nomenclature_sex_name' | translate }}
       </h3>
       <p>
         {{ datatable['nomenclature_sex']?.['label_' + defaultLang] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.active' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.active' | translate }}</h3>
       <p style="white-space: pre-line">
-        {{ 'Individuals.Others.' + datatable['active'] | translate }}
+        {{ 'IndividualsManagement.Others.' + datatable['active'] | translate }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.comment' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.comment' | translate }}</h3>
       <p style="white-space: pre-line">
         {{ datatable['comment'] ?? '-' }}
       </p>
@@ -142,14 +142,14 @@
 
   <div class="content row one-per-row">
     <div class="col-12 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.deployments' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.deployments' | translate }}</h3>
       <p>
-        <gn-individuals-list
+        <gn-individuals-management-list
           [idFieldName]="'id_deployment'"
           [displayedColumnsParams]="displayedDeploymentsColumnsParams"
           [availableColumnsParams]="availableDeploymentsColumnsParams"
           [dataTable$]="datatable_deployments$"
-          [fieldsTranslation]="'Individuals.Deployments.Fields'"
+          [fieldsTranslation]="'IndividualsManagement.Deployments.Fields'"
           [contentHeight]="null"
           [datatableColumnsLink]="datatableColumnsLink"
           [allowedToEdit]="allowedToChangeDeployments"
@@ -163,14 +163,14 @@
           (add)="addOrEditDeployment({ id_individual: datatable.id_individual })"
           (edit)="addOrEditDeployment($event)"
           (delete)="deleteDeployment($event.id_deployment)"
-        ></gn-individuals-list>
+        ></gn-individuals-management-list>
       </p>
     </div>
   </div>
 
   <div class="content row">
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.modules' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.modules' | translate }}</h3>
       <p>
         <span *ngFor="let module of datatable['modules']; let last = last">
           {{ module.module_code }}
@@ -183,14 +183,14 @@
 
   <div class="content row">
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
-      <h3 class="text-muted">{{ 'Individuals.Individuals.Fields.digitiser_name' | translate }}</h3>
+      <h3 class="text-muted">{{ 'IndividualsManagement.Individuals.Fields.digitiser_name' | translate }}</h3>
       <p>
         {{ datatable['digitiser']?.['nom_complet'] }}
       </p>
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
       <h3 class="text-muted">
-        {{ 'Individuals.Individuals.Fields.meta_create_date' | translate }}
+        {{ 'IndividualsManagement.Individuals.Fields.meta_create_date' | translate }}
       </h3>
       <p>
         {{ datatable['meta_create_date'] }}
@@ -198,7 +198,7 @@
     </div>
     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 padding-sm">
       <h3 class="text-muted">
-        {{ 'Individuals.Individuals.Fields.meta_update_date' | translate }}
+        {{ 'IndividualsManagement.Individuals.Fields.meta_update_date' | translate }}
       </h3>
       <p>
         {{ datatable['meta_update_date'] ?? '-' }}
@@ -238,7 +238,7 @@
       *ngIf="noGeometry"
       class="map-overlay-message"
     >
-      {{ 'Individuals.Messages.NoGeometry' | translate }}
+      {{ 'IndividualsManagement.Messages.NoGeometry' | translate }}
     </div>
     <pnx-map
       [height]="contentHeight + 'px'"
@@ -256,17 +256,17 @@
     id="info-container"
     [ngStyle]="{ height: +contentHeight + 'px' }"
   >
-    <gn-individuals-info
+    <gn-individuals-management-info
       [infoTemplate]="infoTemplate"
       [datatable]="datatable"
       [infoTitle]="
-        'Individuals.Individuals.Titles.Info' | translate: { id: datatable.id_individual }
+        'IndividualsManagement.Individuals.Titles.Info' | translate: { id: datatable.id_individual }
       "
       [objectName]="'individuals'"
       [objectId]="datatable.id_individual"
       [allowedToEdit]="allowedToEdit"
       [allowedToDelete]="allowedToDelete"
       (delete)="onDelete()"
-    ></gn-individuals-info>
+    ></gn-individuals-management-info>
   </div>
 </div>

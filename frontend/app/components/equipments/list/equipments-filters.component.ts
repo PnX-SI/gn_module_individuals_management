@@ -13,23 +13,23 @@ import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { ConfigService } from '@geonature/services/config.service';
 
 import { FormConstraint } from '../../../models/common.models';
-import { APIDeviceFiltersParams } from '../../../models/devices.models';
-import { DEVICE_FORM_CONSTRAINTS } from '../../../utils/constants.util';
+import { APIEquipmentFiltersParams } from '../../../models/equipments.models';
+import { EQUIPMENTS_FORM_CONSTRAINTS } from '../../../utils/constants.util';
 
 @Component({
-  selector: 'gn-individuals-devices-filters',
-  templateUrl: 'devices-filters.component.html',
-  styleUrls: ['devices-filters.component.scss'],
+  selector: 'gn-individuals-management-equipments-filters',
+  templateUrl: 'equipments-filters.component.html',
+  styleUrls: ['equipments-filters.component.scss'],
   encapsulation: ViewEncapsulation.None,
   standalone: false,
 })
-export class DevicesFiltersComponent implements OnInit, OnDestroy {
+export class EquipmentsFiltersComponent implements OnInit, OnDestroy {
   @Output() filters = new EventEmitter<{
-    key: keyof APIDeviceFiltersParams;
+    key: keyof APIEquipmentFiltersParams;
     value: string | number | undefined;
   } | null>();
   public filtersForm!: FormGroup;
-  public formConstraints: Record<string, FormConstraint> = DEVICE_FORM_CONSTRAINTS;
+  public formConstraints: Record<string, FormConstraint> = EQUIPMENTS_FORM_CONSTRAINTS;
   public taxonListId: string = this._config.INDIVIDUALS_MANAGEMENT.GLOBAL.ID_TAXON_LIST;
   private _destroy$ = new Subject<void>();
 
@@ -42,7 +42,7 @@ export class DevicesFiltersComponent implements OnInit, OnDestroy {
     // Form initialization
     this.filtersForm = this._fb.group({
       cd_nom: [null, null],
-      id_nomenclature_device_type: [null, null],
+      id_nomenclature_equipment_type: [null, null],
       provider_name: [null, [Validators.pattern(this.formConstraints.provider_name.pattern)]],
       id_referer: [null, null],
     });

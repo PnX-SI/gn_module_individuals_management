@@ -1,8 +1,8 @@
 <ng-template #filtersTemplate>
-  <gn-individuals-observations-filters
+  <gn-individuals-management-observations-filters
     [defaultValues]="defaultFilters"
     (filters)="onFilters($event)"
-  ></gn-individuals-observations-filters>
+  ></gn-individuals-management-observations-filters>
 </ng-template>
 
 <ng-template
@@ -11,35 +11,35 @@
 >
   <div>
     <span>
-      <strong>{{ 'Individuals.Observations.Fields.nom_vern_or_lb_nom' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Observations.Fields.nom_vern_or_lb_nom' | translate }} :</strong>
       {{ feature.properties.nom_vern_or_lb_nom }}
       <br />
     </span>
     <span>
-      <strong>{{ 'Individuals.Observations.Fields.individual_name' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Observations.Fields.individual_name' | translate }} :</strong>
       {{ feature.properties.individual_name }}
       <br />
     </span>
     <span>
-      <strong>{{ 'Individuals.Observations.Fields.date_min' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Observations.Fields.date_min' | translate }} :</strong>
       {{ convertDateTimeToDateStr(feature.properties.date_min) }}
       <br />
     </span>
     <span>
-      <strong>{{ 'Individuals.Observations.Fields.observers' | translate }} :</strong>
+      <strong>{{ 'IndividualsManagement.Observations.Fields.observers' | translate }} :</strong>
       {{ feature.properties.observers }}
     </span>
   </div>
 </ng-template>
 
-<gn-individuals-map-list
+<gn-individuals-management-map-list
   [idFieldName]="'id_synthese'"
   [displayedColumnsParams]="displayedColumnsParams"
   [availableColumnsParams]="availableColumnsParams"
   [datatable$]="datatable$"
   [datatableColumnsLink]="datatableColumnsLink"
   [nbRowsToDisplay]="nbRowsToDisplay"
-  [fieldsTranslation]="'Individuals.Observations.Fields'"
+  [fieldsTranslation]="'IndividualsManagement.Observations.Fields'"
   [sorts]="[APISortParams]"
   [displayAddButton]="false"
   [displayInfoButtons]="true"
@@ -49,7 +49,7 @@
   [filtersTemplate]="filtersTemplate"
   [featurePopupTemplate]="featurePopupTemplate"
   [mapData$]="mapData$"
-  [noGeometryMessage]="'Individuals.Messages.NoGeometry' | translate"
+  [noGeometryMessage]="'IndividualsManagement.Messages.NoGeometry' | translate"
   [exportFormats]="exportFormats"
   (pagination)="onPage($event)"
   (info)="onInfo($event)"
@@ -57,4 +57,4 @@
   (sort)="onSort($event)"
   (bbox)="onBbox($event)"
   (export)="onExport($event)"
-></gn-individuals-map-list>
+></gn-individuals-management-map-list>

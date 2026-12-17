@@ -22,7 +22,7 @@ export const INDIVIDUAL_MODEL = {
   taxref_lb_nom: '',
   taxref_cd_nom: '',
   deployed_markings: '',
-  deployed_devices: '',
+  deployed_equipments: '',
   additional_data: {},
   deployments: [],
   modules: [],

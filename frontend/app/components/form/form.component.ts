@@ -14,7 +14,7 @@ import { ConfigService } from '@geonature/services/config.service';
 import { AccessResult } from '../../models/common.models';
 
 @Component({
-  selector: 'gn-individuals-form',
+  selector: 'gn-individuals-management-form',
   templateUrl: 'form.component.html',
   styleUrls: ['form.component.scss'],
   // SCSS used only in this component and not in the global CSS

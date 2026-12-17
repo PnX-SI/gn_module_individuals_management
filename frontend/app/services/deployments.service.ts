@@ -40,7 +40,7 @@ export class DeploymentsService {
         id_individual: [null],
         id_nomenclature_deployment_location: [null, Validators.required],
         id_nomenclature_deployment_type: [null, Validators.required],
-        id_tracking_device: [null],
+        id_tracking_equipment: [null],
         install_date: [null, Validators.required],
         marking_code: [null],
         removal_date: [null],
@@ -53,8 +53,8 @@ export class DeploymentsService {
   }
 
   formToJson(deployment: any): any {
-    if (deployment.id_tracking_device) {
-      deployment.id_tracking_device = deployment.id_tracking_device.id_tracking_device;
+    if (deployment.id_tracking_equipment) {
+      deployment.id_tracking_equipment = deployment.id_tracking_equipment.id_tracking_equipment;
     }
     return deployment;
   }
@@ -69,8 +69,8 @@ export class DeploymentsService {
     // Map form to Dto
     let payload: CreateDeploymentDto | UpdateDeploymentDto = {
       id_individual: deployment.id_individual,
-      id_tracking_device: deployment.id_tracking_device
-        ? deployment.id_tracking_device.id_tracking_device
+      id_tracking_equipment: deployment.id_tracking_equipment
+        ? deployment.id_tracking_equipment.id_tracking_equipment
         : null,
       id_nomenclature_deployment_type: deployment.id_nomenclature_deployment_type,
       id_nomenclature_deployment_location: deployment.id_nomenclature_deployment_location,

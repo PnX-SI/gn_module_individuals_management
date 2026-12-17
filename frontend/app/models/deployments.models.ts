@@ -3,7 +3,7 @@ import { Cruved } from '@geonature/modules/imports/models/cruved.model';
 // This model is only used to read data
 export const DEPLOYMENT_MODEL = {
   id_deployment: 0,
-  id_tracking_device: 0,
+  id_tracking_equipment: 0,
   id_individual: 0,
   id_nomenclature_deployment_type: 0,
   id_nomenclature_deployment_location: 0,
@@ -18,14 +18,14 @@ export const DEPLOYMENT_MODEL = {
   deployment_location_name: '',
   name_digitiser: '',
   individual_name: '',
-  tracking_device_info: '',
+  tracking_equipment_info: '',
 };
 
 export type Deployment = typeof DEPLOYMENT_MODEL & { cruved: Cruved };
 
 // This model is only used to POST data to the API (dto = data transfer object)
 export interface CreateDeploymentDto {
-  id_tracking_device: string;
+  id_tracking_equipment: string;
   id_individual: number;
   id_nomenclature_deployment_type: number;
   id_nomenclature_deployment_location: number;

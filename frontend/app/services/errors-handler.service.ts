@@ -11,8 +11,8 @@ import { ApiError } from '../models/common.models';
  *
  * Résolution de clé en deux niveaux :
  *   1. Clé spécifique à l'entité : `<entityPrefix>.<code>`
- *      ex. Individuals.Devices.ApiErrors.VALIDATION_ERROR
- *   2. Clé générique (fallback)  : `Individuals.ApiErrors.<code>`
+ *      ex. IndividualsManagement.Equipments.ApiErrors.VALIDATION_ERROR
+ *   2. Clé générique (fallback)  : `IndividualsManagement.ApiErrors.<code>`
  *
  * ngx-translate retourne la clé elle-même quand elle n'est pas trouvée,
  * ce comportement sert de signal de "traduction absente" pour décider
@@ -20,7 +20,7 @@ import { ApiError } from '../models/common.models';
  */
 @Injectable()
 export class ErrorHandlerService {
-  private readonly GENERIC_PREFIX = 'Individuals.ApiErrors';
+  private readonly GENERIC_PREFIX = 'IndividualsManagement.ApiErrors';
   private readonly FALLBACK_KEY = 'UnknownError';
 
   constructor(
@@ -32,7 +32,7 @@ export class ErrorHandlerService {
    * @param err          Erreur HTTP Angular
    * @param params       Paramètres interpolés dans le message (ex. { id: 42 })
    * @param entityPrefix Préfixe de l'entité pour la clé spécifique
-   *                     (ex. 'Individuals.Devices.ApiErrors')
+   *                     (ex. 'IndividualsManagement.Equipments.ApiErrors')
    *                     Si absent, utilise uniquement le générique.
    */
   handleHttpError(

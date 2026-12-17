@@ -29,7 +29,7 @@ import {
 } from '../../models/common.models';
 
 @Component({
-  selector: 'gn-individuals-list',
+  selector: 'gn-individuals-management-list',
   templateUrl: 'list.component.html',
   styleUrls: ['list.component.scss'],
   encapsulation: ViewEncapsulation.None, // SCSS used only in this component and not in the global CSS
@@ -117,11 +117,11 @@ export class ListComponent implements OnInit {
 
     // ngx-datatable messages translation
     this._translate
-      .get(['Individuals.Messages.EmptyList', 'Individuals.Messages.TotalList'])
+      .get(['IndividualsManagement.Messages.EmptyList', 'IndividualsManagement.Messages.TotalList'])
       .subscribe((translations) => {
         this.tableMessages = {
-          emptyMessage: translations['Individuals.Messages.EmptyList'],
-          totalMessage: translations['Individuals.Messages.TotalList'],
+          emptyMessage: translations['IndividualsManagement.Messages.EmptyList'],
+          totalMessage: translations['IndividualsManagement.Messages.TotalList'],
           selectedMessage: '',
         };
       });

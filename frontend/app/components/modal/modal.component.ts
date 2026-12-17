@@ -12,7 +12,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 export const MODAL_BODY_DATA = new InjectionToken<any>('MODAL_BODY_DATA');
 
 @Component({
-  selector: 'gn-individuals-modal',
+  selector: 'gn-individuals-management-modal',
   templateUrl: './modal.component.html',
   standalone: false,
 })

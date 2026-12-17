@@ -5,13 +5,13 @@
   >
     <ng-container *ngIf="displayAddButton">
       <span
-        [matTooltip]="allowedToAdd?.message ?? ('Individuals.Actions.Add' | translate)"
+        [matTooltip]="allowedToAdd?.message ?? ('IndividualsManagement.Actions.Add' | translate)"
         [class.cursor-not-allowed]="!allowedToAdd.access"
       >
         <button
           id="add"
           mat-mini-fab
-          [matTooltip]="'Individuals.Actions.Add' | translate"
+          [matTooltip]="'IndividualsManagement.Actions.Add' | translate"
           class="custom-mini-fab mr-1 bg-primary text-white border-0"
           (click)="onAdd()"
           [disabled]="!allowedToAdd.access"
@@ -24,7 +24,7 @@
       <button
         id="filter"
         mat-mini-fab
-        [matTooltip]="'Individuals.Actions.Filter' | translate"
+        [matTooltip]="'IndividualsManagement.Actions.Filter' | translate"
         class="custom-mini-fab mr-1 bg-info text-white border-0"
         (click)="toggleShowFilters()"
         [disabled]="false"
@@ -36,7 +36,7 @@
       <button
         id="download"
         mat-mini-fab
-        [matTooltip]="'Individuals.Actions.Download' | translate"
+        [matTooltip]="'IndividualsManagement.Actions.Download' | translate"
         class="custom-mini-fab mr-1 bg-secondary text-white border-0"
         (click)="toggleShowExportPanel()"
         [disabled]="false"
@@ -55,10 +55,10 @@
     *ngIf="showExportPanel"
     class="ngx-datatable material filters export-panel"
   >
-    <gn-individuals-export-panel
+    <gn-individuals-management-export-panel
       [exportFormats]="exportFormats"
       (export)="export.emit($event)"
-    ></gn-individuals-export-panel>
+    ></gn-individuals-management-export-panel>
   </div>
   <ngx-datatable
     data-qa="datatable"
@@ -112,7 +112,7 @@
       >
         <button
           class="btn btn-row"
-          matTooltip="{{ 'Individuals.Actions.Summary' | translate }}"
+          matTooltip="{{ 'IndividualsManagement.Actions.Summary' | translate }}"
           [class.datatable-icon-right]="!expanded"
           [class.datatable-icon-down]="expanded"
           (click)="toggleExpandRow(row)"
@@ -134,7 +134,7 @@
       >
         <button
           class="btn btn-row fa fa-info-circle"
-          matTooltip="{{ 'Individuals.Actions.Informations' | translate }}"
+          matTooltip="{{ 'IndividualsManagement.Actions.Informations' | translate }}"
           (click)="onInfo(row)"
           [disabled]="false"
         ></button>
@@ -155,7 +155,7 @@
       >
         <span
           [matTooltip]="
-            allowedToEdit[row[idFieldName]]?.message ?? ('Individuals.Actions.Edit' | translate)
+            allowedToEdit[row[idFieldName]]?.message ?? ('IndividualsManagement.Actions.Edit' | translate)
           "
         >
           <button
@@ -181,7 +181,7 @@
       >
         <span
           [matTooltip]="
-            allowedToDelete[row[idFieldName]]?.message ?? ('Individuals.Actions.Delete' | translate)
+            allowedToDelete[row[idFieldName]]?.message ?? ('IndividualsManagement.Actions.Delete' | translate)
           "
         >
           <button
@@ -213,9 +213,9 @@
               row[column.prop] === null || row[column.prop] === undefined
                 ? '-'
                 : row[column.prop] === false
-                  ? ('Individuals.Others.No' | translate)
+                  ? ('IndividualsManagement.Others.No' | translate)
                   : row[column.prop] === true
-                    ? ('Individuals.Others.Yes' | translate)
+                    ? ('IndividualsManagement.Others.Yes' | translate)
                     : isDateTime(row[column.prop])
                       ? convertDateTimeToDateStr(row[column.prop])
                       : row[column.prop]
@@ -228,9 +228,9 @@
               row[column.prop] === null || row[column.prop] === undefined
                 ? '-'
                 : row[column.prop] === false
-                  ? ('Individuals.Others.No' | translate)
+                  ? ('IndividualsManagement.Others.No' | translate)
                   : row[column.prop] === true
-                    ? ('Individuals.Others.Yes' | translate)
+                    ? ('IndividualsManagement.Others.Yes' | translate)
                     : isDateTime(row[column.prop])
                       ? convertDateTimeToDateStr(row[column.prop])
                       : row[column.prop]

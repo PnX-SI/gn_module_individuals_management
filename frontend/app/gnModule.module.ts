@@ -33,18 +33,18 @@ import { ObservationsService } from './services/observations.service';
 import { ObservationsMapListComponent } from './components/observations-map-list/observations-map-list.component';
 import { ObservationsFiltersComponent } from './components/observations-map-list/observations-filters.component';
 
-import { DevicesService } from './services/devices.service';
-import { DeviceResolver } from './resolvers/devices.resolver';
-import { DevicesListComponent } from './components/devices/list/devices-list.component';
-import { DevicesFiltersComponent } from './components/devices/list/devices-filters.component';
-import { DevicesFormComponent } from './components/devices/form/devices-form.component';
-import { DevicesInfoComponent } from './components/devices/info/devices-info.component';
+import { EquipmentsService } from './services/equipments.service';
+import { EquipmentResolver } from './resolvers/equipments.resolver';
+import { EquipmentsListComponent } from './components/equipments/list/equipments-list.component';
+import { EquipmentsFiltersComponent } from './components/equipments/list/equipments-filters.component';
+import { EquipmentsFormComponent } from './components/equipments/form/equipments-form.component';
+import { EquipmentsInfoComponent } from './components/equipments/info/equipments-info.component';
 
 import { DeploymentsService } from './services/deployments.service';
 import { DeploymentsFormComponent } from './components/deployments-form/deployments-form.component';
 
 export function createTranslateLoader(http: HttpClient, config: cs) {
-  return new CustomTranslateLoader(http, config, { moduleName: 'individuals' });
+  return new CustomTranslateLoader(http, config, { moduleName: 'individuals_management' });
 }
 @NgModule({
   declarations: [
@@ -55,10 +55,10 @@ export function createTranslateLoader(http: HttpClient, config: cs) {
     InfoComponent,
     FormComponent,
     ModalComponent,
-    DevicesListComponent,
-    DevicesFiltersComponent,
-    DevicesInfoComponent,
-    DevicesFormComponent,
+    EquipmentsListComponent,
+    EquipmentsFiltersComponent,
+    EquipmentsInfoComponent,
+    EquipmentsFormComponent,
     IndividualsMapListComponent,
     IndividualsFiltersComponent,
     IndividualsInfoComponent,
@@ -87,8 +87,8 @@ export function createTranslateLoader(http: HttpClient, config: cs) {
   ],
   providers: [
     ErrorHandlerService,
-    DevicesService,
-    DeviceResolver,
+    EquipmentsService,
+    EquipmentResolver,
     IndividualsService,
     IndividualResolver,
     DeploymentsService,

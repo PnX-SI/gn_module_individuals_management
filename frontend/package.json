@@ -1,7 +1,7 @@
 {
   "name": "individuals_management",
   "version": "0.0",
-  "description": "GeoNature individuals _management module",
+  "description": "GeoNature individuals management module",
   "license": "GPLv3",
   "scripts": {
     "format": "~/geonature/frontend/node_modules/.bin/prettier --config .prettierrc --ignore-path .prettierignore --write '**/*.{ts,html,scss}'",

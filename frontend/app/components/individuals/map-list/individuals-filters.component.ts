@@ -18,7 +18,7 @@ import { APIIndividualFiltersParams } from '../../../models/individuals.models';
 import { INDIVIDUALS_FORM_CONSTRAINTS } from '../../../utils/constants.util';
 
 @Component({
-  selector: 'gn-individuals-individuals-filters',
+  selector: 'gn-individuals-management-individuals-filters',
   templateUrl: 'individuals-filters.component.html',
   styleUrls: ['individuals-filters.component.scss'],
   encapsulation: ViewEncapsulation.None,

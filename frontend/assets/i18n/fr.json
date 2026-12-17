@@ -1,10 +1,10 @@
 {
-    "Individuals" : {
+    "IndividualsManagement" : {
         "NavigationTabs": {
             "Individuals" : "Individus",
             "Observations": "Observations",
             "Captures": "Captures",
-            "TrackingDevices": "Equipements de suivi"
+            "TrackingEquipments": "Equipements de suivi"
         },
         "Individuals": {
             "Fields": {
@@ -20,7 +20,7 @@
                 "last_observation_date" : "Dernière observation",
                 "last_observation_observers_name" : "Dernier(s) observateur(s)",
                 "taxref_nom_vern" : "Nom vernaculaire",
-                "deployed_devices" : "Equipement(s) de suivi déployé(s)",
+                "deployed_equipments" : "Equipement(s) de suivi déployé(s)",
                 "deployed_markings" : "Marquage(s) déployé(s)",
                 "deployments" : "Déploiement(s) associé(s)",
                 "modules": "Module(s) GeoNature associé(s)"
@@ -71,11 +71,11 @@
             "Label": "Déploiement",
             "Fields": {
                 "id_deployment" : "ID du déploiement",
-                "id_tracking_device" : "ID du équipement de suivi",
-                "tracking_device_info" : "Equipement de suivi",
+                "id_tracking_equipment" : "ID du équipement de suivi",
+                "tracking_equipment_info" : "Equipement de suivi",
                 "install_date" : "Date de déploiement",
                 "removal_date" : "Date de retrait",
-                "deployment_type_name" : "Type d'équipement'",
+                "deployment_type_name" : "Type d'équipement",
                 "deployment_location_name" : "Localisation",
                 "marking_code" : "Marquage",
                 "comment" : "Commentaire",
@@ -101,28 +101,28 @@
                 "DeletedNOK" : "Le déploiement n°{{ id }} n'a pas pu être supprimé. Erreur : {{ error }}"
             }
         },
-        "Devices": {
+        "Equipments": {
             "Fields": {
-                "id_tracking_device" : "Identifiant",
-                "id_nomenclature_device_type" : "Type d'équipement",
+                "id_tracking_equipment" : "Identifiant",
+                "id_nomenclature_equipment_type" : "Type d'équipement",
                 "provider_name" : "Fournisseur",
                 "code" : "Code",
                 "id_referer" : "Référent",
                 "comment" : "Commentaire",
                 "meta_create_date" : "Date de création",
                 "meta_update_date" : "Date de mise à jour",
-                "nomenclature_device_type_name" : "Type d'équipement",
+                "nomenclature_equipment_type_name" : "Type d'équipement",
                 "referer_name" : "Référent",
                 "digitiser_name" : "Rédacteur",
                 "last_individual_equipped_name" : "Dernier individu équipé",
                 "deployments" : "Individu(s) équipé(s)",
-                "device_label" : "Equipement de suivi"
+                "equipment_label" : "Equipement de suivi"
             },
             "PlaceHolder": {
                 "provider_name": "Nom du fournisseur",
                 "code": "Code, n°",
                 "id_referer": "Référent",
-                "device_label" : "Equipement de suivi"
+                "equipment_label" : "Equipement de suivi"
             },
             "Filters":{
                 "cd_nom": "Taxon"

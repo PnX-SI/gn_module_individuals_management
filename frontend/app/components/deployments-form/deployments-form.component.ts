@@ -17,15 +17,15 @@ import { DataFormService } from '@geonature/GN2CommonModule/form/data-form.servi
 import { ErrorHandlerService } from '../../services/errors-handler.service';
 
 import { FormConstraint } from '../../models/common.models';
-import { Device } from '../../models/devices.models';
+import { Equipment } from '../../models/equipments.models';
 import { DEPLOYMENTS_FORM_CONSTRAINTS } from '../../utils/constants.util';
-import { DevicesService } from '../../services/devices.service';
+import { EquipmentsService } from '../../services/equipments.service';
 import { DeploymentsService } from '../../services/deployments.service';
 import { MODAL_BODY_DATA } from '../modal/modal.component';
 import { Deployment } from '../../models/deployments.models';
 
 @Component({
-  selector: 'gn-individuals-deployments-form',
+  selector: 'gn-individuals-management-deployments-form',
   templateUrl: 'deployments-form.component.html',
   standalone: false,
 })
@@ -33,8 +33,8 @@ export class DeploymentsFormComponent implements OnInit {
   public formAction!: string;
   public form!: FormGroup;
   public formConstraints: Record<string, FormConstraint> = DEPLOYMENTS_FORM_CONSTRAINTS;
-  public devicesApiEndPoint: string = '';
-  public currentDeviceType!: number;
+  public equipmentsApiEndPoint: string = '';
+  public currentEquipmentType!: number;
 
   private dateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const installDate = control.get('install_date')?.value;
@@ -57,7 +57,7 @@ export class DeploymentsFormComponent implements OnInit {
     private _fb: FormBuilder,
     private _module: ModuleService,
     private _config: ConfigService,
-    private _devicesService: DevicesService,
+    private _equipmentsService: EquipmentsService,
     private _deploymentsService: DeploymentsService,
     private _errorHandler: ErrorHandlerService,
     private _activeModal: NgbActiveModal,
@@ -68,7 +68,7 @@ export class DeploymentsFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.devicesApiEndPoint = `${this._config.API_ENDPOINT}/${this._module.currentModule.module_url}/devices`;
+    this.equipmentsApiEndPoint = `${this._config.API_ENDPOINT}/${this._module.currentModule.module_url}/equipments`;
 
     // Form initialization
     this.form = this._fb.group(
@@ -77,7 +77,7 @@ export class DeploymentsFormComponent implements OnInit {
         id_individual: [null],
         id_nomenclature_deployment_type: [null, Validators.required],
         id_nomenclature_deployment_location: [null, Validators.required],
-        id_tracking_device: [null],
+        id_tracking_equipment: [null],
         marking_code: [
           null,
           [
@@ -110,22 +110,22 @@ export class DeploymentsFormComponent implements OnInit {
   patchForm(deployment: any): void {
     this.form.patchValue(deployment);
 
-    // Get tracking device
-    if (this.form.value.id_tracking_device) {
-      this._devicesService.getDevice(this.form.value.id_tracking_device).subscribe((device) => {
-        this.form.patchValue({ id_tracking_device: device });
+    // Get tracking equipment
+    if (this.form.value.id_tracking_equipment) {
+      this._equipmentsService.getEquipment(this.form.value.id_tracking_equipment).subscribe((equipment) => {
+        this.form.patchValue({ id_tracking_equipment: equipment });
       });
     }
   }
 
-  devicesFormatter(item: Device) {
-    return item.device_label;
+  equipmentsFormatter(item: Equipment) {
+    return item.equipment_label;
   }
 
-  toogleTrakingDevice($event: string) {
+  toogleTrakingEquipment($event: string) {
     if ($event) {
       this._dataFormService.getNomenclature('TYPE_DISPO_SUIVI').subscribe((nomenclature) => {
-        this.currentDeviceType = nomenclature.values.find(
+        this.currentEquipmentType = nomenclature.values.find(
           (value: any) => value.cd_nomenclature === $event
         )?.id_nomenclature;
       });
@@ -139,8 +139,8 @@ export class DeploymentsFormComponent implements OnInit {
       next: (res) => {
         const successKey =
           this.formAction === 'ADD'
-            ? 'Individuals.Deployments.Messages.Added'
-            : 'Individuals.Deployments.Messages.Edited';
+            ? 'IndividualsManagement.Deployments.Messages.Added'
+            : 'IndividualsManagement.Deployments.Messages.Edited';
         this._commonService.translateToaster('info', successKey, {
           id: this.datatable.id_deployment,
         });
@@ -152,7 +152,7 @@ export class DeploymentsFormComponent implements OnInit {
         this._errorHandler.handleHttpError(
           err,
           { id: this.datatable.id_deployment },
-          'Individuals.Deployments.ApiErrors'
+          'IndividualsManagement.Deployments.ApiErrors'
         );
       },
     });

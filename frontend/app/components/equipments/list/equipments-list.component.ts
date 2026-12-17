@@ -10,49 +10,49 @@ import { CommonService } from '@geonature_common/service/common.service';
 import { ModuleService } from '@geonature/services/module.service';
 
 import { ErrorHandlerService } from '../../../services/errors-handler.service';
-import { Device, APIDeviceFiltersParams, DEVICE_MODEL } from '../../../models/devices.models';
+import { Equipment, APIEquipmentFiltersParams, EQUIPMENT_MODEL } from '../../../models/equipments.models';
 import {
   APISortParams,
   PaginatedItemCollection,
   APIPaginationParams,
   AccessResult,
 } from '../../../models/common.models';
-import { DevicesService } from '../../../services/devices.service';
-import { DEVICES_DEFAULT_SORT, DATATABLE_CONFIG } from '../../../utils/constants.util';
+import { EquipmentsService } from '../../../services/equipments.service';
+import { EQUIPMENTS_DEFAULT_SORT, DATATABLE_CONFIG } from '../../../utils/constants.util';
 import { ModalComponent } from '../../modal/modal.component';
 
 @Component({
-  selector: 'gn-individuals-devices-list',
-  templateUrl: 'devices-list.component.html',
+  selector: 'gn-individuals-management-equipments-list',
+  templateUrl: 'equipments-list.component.html',
   standalone: false,
 })
-export class DevicesListComponent implements OnInit, OnDestroy {
-  public availableColumnsParams = DEVICE_MODEL;
-  public displayedColumnsParams: string[] = this._config.INDIVIDUALS_MANAGEMENT?.DEVICES?.LIST_COLUMNS ?? [];
-  private _datatable$ = new BehaviorSubject<PaginatedItemCollection<Device> | null>(null);
-  public datatable$: Observable<PaginatedItemCollection<Device>> = this._datatable$.pipe(
-    filter((data): data is PaginatedItemCollection<Device> => data !== null)
+export class EquipmentsListComponent implements OnInit, OnDestroy {
+  public availableColumnsParams = EQUIPMENT_MODEL;
+  public displayedColumnsParams: string[] = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENT?.LIST_COLUMNS ?? [];
+  private _datatable$ = new BehaviorSubject<PaginatedItemCollection<Equipment> | null>(null);
+  public datatable$: Observable<PaginatedItemCollection<Equipment>> = this._datatable$.pipe(
+    filter((data): data is PaginatedItemCollection<Equipment> => data !== null)
   );
-  private _datatable!: PaginatedItemCollection<Device>;
+  private _datatable!: PaginatedItemCollection<Equipment>;
   public nbRowsToDisplay =
-    this._config.INDIVIDUALS_MANAGEMENT?.DEVICES?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
-  public fieldsTranslation = 'Individuals.Devices.Fields';
+    this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
+  public fieldsTranslation = 'IndividualsManagement.Equipments.Fields';
   public allowedToEdit: Record<number, AccessResult> = {};
   public allowedToDelete: Record<number, AccessResult> = {};
   public allowedToAdd: AccessResult = { id: 0, access: false, message: null };
-  public selectedRow!: Device;
+  public selectedRow!: Equipment;
   private _destroy$ = new Subject<void>();
   private _APIPaginationParams: APIPaginationParams = {
     page: 1,
     per_page: this.nbRowsToDisplay,
   };
-  public APISortParams: APISortParams = DEVICES_DEFAULT_SORT;
-  private _APIFiltersParams: APIDeviceFiltersParams = {};
-  public exportFormats: string[] = this._config.INDIVIDUALS_MANAGEMENT?.DEVICES?.EXPORT_FORMAT ?? [];
+  public APISortParams: APISortParams = EQUIPMENTS_DEFAULT_SORT;
+  private _APIFiltersParams: APIEquipmentFiltersParams = {};
+  public exportFormats: string[] = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.EXPORT_FORMAT ?? [];
 
   constructor(
     private _config: ConfigService,
-    private _devicesService: DevicesService,
+    private _equipmentService: EquipmentsService,
     private _commonService: CommonService,
     private _module: ModuleService,
     private _activatedRoute: ActivatedRoute,
@@ -68,11 +68,11 @@ export class DevicesListComponent implements OnInit, OnDestroy {
     // To be sure to wait translations before setting permissions
     this._translate
       .get([
-        'Individuals.Individuals.Titles.Delete',
-        'Individuals.Devices.Fields.provider_name',
-        'Individuals.Devices.Fields.code',
-        'Individuals.ApiErrors.InsufficientPermissions',
-        'Individuals.ApiErrors.HasDeployment',
+        'IndividualsManagement.Equipments.Titles.Delete',
+        'IndividualsManagement.Equipments.Fields.provider_name',
+        'IndividualsManagement.Equipments.Fields.code',
+        'IndividualsManagement.ApiErrors.InsufficientPermissions',
+        'IndividualsManagement.ApiErrors.HasDeployment',
       ])
       .subscribe(() => {
         this._setPermissions();
@@ -109,7 +109,7 @@ export class DevicesListComponent implements OnInit, OnDestroy {
   /**
    * Perform the add action
    *
-   * @memberof DevicesListComponent
+   * @memberof EquipmentsListComponent
    */
   onAdd(): void {
     this._router.navigate(['form'], { relativeTo: this._activatedRoute });
@@ -119,10 +119,10 @@ export class DevicesListComponent implements OnInit, OnDestroy {
    * Perform the info action for the given row
    *
    * @param {*} $event
-   * @memberof DevicesListComponent
+   * @memberof EquipmentsListComponent
    */
   onInfo($event: any): void {
-    this._router.navigate(['info', $event.id_tracking_device], {
+    this._router.navigate(['info', $event.id_tracking_equipment], {
       relativeTo: this._activatedRoute,
     });
   }
@@ -131,10 +131,10 @@ export class DevicesListComponent implements OnInit, OnDestroy {
    * Perform the edit action for the given row
    *
    * @param {*} $event
-   * @memberof DevicesListComponent
+   * @memberof EquipmentsListComponent
    */
   onEdit($event: any): void {
-    this._router.navigate(['form', $event.id_tracking_device], {
+    this._router.navigate(['form', $event.id_tracking_equipment], {
       relativeTo: this._activatedRoute,
     });
   }
@@ -144,19 +144,19 @@ export class DevicesListComponent implements OnInit, OnDestroy {
    *
    * @param {*} $event Current row
    * @param {TemplateRef<any>} template Delete modal Template reference
-   * @memberof DevicesListComponent
+   * @memberof EquipmentsListComponent
    */
   openDeleteModal($event: any) {
     this.selectedRow = $event;
     const modalRef = this._ngbModal.open(ModalComponent);
 
     modalRef.componentInstance.title = this._translate.instant(
-      'Individuals.Devices.Titles.Delete',
-      { id: this.selectedRow.id_tracking_device }
+      'IndividualsManagement.Equipments.Titles.Delete',
+      { id: this.selectedRow.id_tracking_equipment }
     );
     modalRef.componentInstance.bodyHTML = `
-      ${this._translate.instant('Individuals.Devices.Fields.provider_name')} : ${this.selectedRow.provider_name}<br>
-      ${this._translate.instant('Individuals.Devices.Fields.code')} : ${this.selectedRow.code}
+      ${this._translate.instant('IndividualsManagement.Equipments.Fields.provider_name')} : ${this.selectedRow.provider_name}<br>
+      ${this._translate.instant('IndividualsManagement.Equipments.Fields.code')} : ${this.selectedRow.code}
     `;
     modalRef.componentInstance.validateButtonType = 'delete';
     modalRef.componentInstance.validate.subscribe((id: number) => {
@@ -165,7 +165,7 @@ export class DevicesListComponent implements OnInit, OnDestroy {
   }
 
   onFilters(
-    $event: { key: keyof APIDeviceFiltersParams; value: string | number | undefined } | null
+    $event: { key: keyof APIEquipmentFiltersParams; value: string | number | undefined } | null
   ): void {
     if (!$event) {
       this._APIFiltersParams = {};
@@ -179,27 +179,27 @@ export class DevicesListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Export the devices list in the given format, with the filters and sort
+   * Export the equipments list in the given format, with the filters and sort
    * currently applied to the list (not the pagination: the export always
    * covers the whole filtered list).
    *
    * @param {string} format
-   * @memberof DevicesListComponent
+   * @memberof EquipmentsListComponent
    */
   onExport(format: string): void {
     const APIParams = {
       ...this._APIFiltersParams,
       ...this.APISortParams,
     };
-    this._devicesService.exportDevices(format, APIParams);
+    this._equipmentService.exportEquipments(format, APIParams);
   }
 
   private _onDelete(): void {
     if (this.selectedRow) {
-      const selectedId = this.selectedRow.id_tracking_device;
-      this._devicesService.deleteDevice(selectedId).subscribe({
+      const selectedId = this.selectedRow.id_tracking_equipment;
+      this._equipmentService.deleteEquipment(selectedId).subscribe({
         next: (res) => {
-          this._commonService.translateToaster('info', 'Individuals.Devices.Messages.Deleted', {
+          this._commonService.translateToaster('info', 'IndividualsManagement.Equipments.Messages.Deleted', {
             id: selectedId,
           });
           this._loadData();
@@ -208,7 +208,7 @@ export class DevicesListComponent implements OnInit, OnDestroy {
           this._errorHandler.handleHttpError(
             err,
             { id: selectedId },
-            'Individuals.Devices.ApiErrors'
+            'IndividualsManagement.Equipments.ApiErrors'
           );
         },
       });
@@ -220,8 +220,8 @@ export class DevicesListComponent implements OnInit, OnDestroy {
       ...this._APIPaginationParams,
       ...this._APIFiltersParams,
     };
-    this._devicesService
-      .getDevices(APIParams)
+    this._equipmentService
+      .getEquipments(APIParams)
       .pipe(takeUntil(this._destroy$))
       .subscribe((data) => {
         this._datatable$.next(data);
@@ -235,8 +235,8 @@ export class DevicesListComponent implements OnInit, OnDestroy {
    * set the corresponding array entry to false, else to true
    *
    * @private
-   * @param {PaginatedItemCollection<Device>} data
-   * @memberof DevicesListComponent
+   * @param {PaginatedItemCollection<Equipment>} data
+   * @memberof EquipmentsListComponent
    */
   private _setPermissions(): void {
     this.datatable$.subscribe((datatable) => {
@@ -247,45 +247,45 @@ export class DevicesListComponent implements OnInit, OnDestroy {
       this.allowedToEdit = {};
 
       // Add access
-      const currentObject = this._module.currentModule.module_objects['DEVICES'];
+      const currentObject = this._module.currentModule.module_objects['EQUIPMENTS'];
       this.allowedToAdd = {
         id: 0,
         access: currentObject?.cruved?.C == 0 ? false : true,
         message:
           currentObject?.cruved?.C == 0
-            ? this._translate.instant('Individuals.ApiErrors.InsufficientPermissions')
+            ? this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions')
             : null,
       };
 
-      datatable.items.forEach((item: Device) => {
+      datatable.items.forEach((item: Equipment) => {
         // Edit access
-        this.allowedToEdit[item.id_tracking_device] = {
-          id: item.id_tracking_device,
+        this.allowedToEdit[item.id_tracking_equipment] = {
+          id: item.id_tracking_equipment,
           access: item.cruved?.U ?? false,
           message:
             (item.cruved?.U ?? false)
               ? null
-              : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+              : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
         };
 
         // Delete access
-        this.allowedToDelete[item.id_tracking_device] = {
-          id: item.id_tracking_device,
+        this.allowedToDelete[item.id_tracking_equipment] = {
+          id: item.id_tracking_equipment,
           access: item.cruved?.D ?? false,
           message:
             (item.cruved?.D ?? false)
               ? null
-              : this._translate.instant('Individuals.ApiErrors.InsufficientPermissions'),
+              : this._translate.instant('IndividualsManagement.ApiErrors.InsufficientPermissions'),
         };
 
         // Not allowed to delete if deployments exists
         if (
-          this.allowedToDelete[item.id_tracking_device].access &&
+          this.allowedToDelete[item.id_tracking_equipment].access &&
           item.last_individual_equipped_name != null
         ) {
-          this.allowedToDelete[item.id_tracking_device].access = false;
-          this.allowedToDelete[item.id_tracking_device].message = this._translate.instant(
-            'Individuals.ApiErrors.HasDeployment'
+          this.allowedToDelete[item.id_tracking_equipment].access = false;
+          this.allowedToDelete[item.id_tracking_equipment].message = this._translate.instant(
+            'IndividualsManagement.ApiErrors.HasDeployment'
           );
         }
       });

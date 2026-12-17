@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'gn-individuals-export-panel',
+  selector: 'gn-individuals-management-export-panel',
   templateUrl: 'export-panel.component.html',
   styleUrls: ['export-panel.component.scss'],
   standalone: false,

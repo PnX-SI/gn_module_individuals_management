@@ -14,7 +14,7 @@ import { ModuleService } from '@geonature/services/module.service';
 import { AccessResult } from '../../models/common.models';
 
 @Component({
-  selector: 'gn-individuals-info',
+  selector: 'gn-individuals-management-info',
   templateUrl: 'info.component.html',
   styleUrls: ['info.component.scss'],
   encapsulation: ViewEncapsulation.None,

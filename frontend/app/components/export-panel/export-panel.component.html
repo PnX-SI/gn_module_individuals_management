@@ -1,6 +1,6 @@
 <div class="d-flex flex-wrap filters-form">
   <div class="form-group">
-    <label class="small">{{ 'Individuals.Export.Title' | translate }}</label>
+    <label class="small">{{ 'IndividualsManagement.Export.Title' | translate }}</label>
     <div class="form-check">
       <div *ngFor="let format of exportFormats">
         <input
@@ -16,7 +16,7 @@
           class="small"
           [for]="'export-format-' + format"
         >
-          {{ 'Individuals.Export.Formats.' + format | translate }}
+          {{ 'IndividualsManagement.Export.Formats.' + format | translate }}
         </label>
       </div>
     </div>
@@ -24,7 +24,7 @@
   <button
     id="confirm-download"
     mat-mini-fab
-    [matTooltip]="'Individuals.Actions.Download' | translate"
+    [matTooltip]="'IndividualsManagement.Actions.Download' | translate"
     class="custom-mini-fab bg-secondary text-white border-0"
     (click)="onExport()"
     [disabled]="!selectedExportFormat"
