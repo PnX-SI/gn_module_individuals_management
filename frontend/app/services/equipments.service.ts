@@ -32,7 +32,7 @@ export class EquipmentsService {
     private _moduleService: ModuleService,
     private _dataFormService: DataFormService
   ) {
-    this._OBJECT_API = `${this._config.API_ENDPOINT}/${this._moduleService.currentModule.module_url}/equipment`;
+    this._OBJECT_API = `${this._config.API_ENDPOINT}/${this._moduleService.currentModule.module_url}/equipments`;
   }
 
   getEquipments(

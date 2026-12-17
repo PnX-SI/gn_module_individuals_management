@@ -39,8 +39,7 @@ export class IndividualsFormComponent implements OnInit {
   public datatable!: Individual;
   public additionalFields: Array<any> = [];
   public availableDeploymentsColumnsParams = DEPLOYMENT_MODEL;
-  public displayedDeploymentsColumnsParams: string[] =
-    this.config.INDIVIDUALS_MANAGEMENT?.INDIVIDUALS?.DEPLOYMENT_LIST_COLUMNS ?? [];
+  public displayedDeploymentsColumnsParams: string[] = [];
   private _dataTable_deployments$ = new BehaviorSubject<ItemCollection<Deployment> | null>(null);
   public dataTable_deployments$: Observable<ItemCollection<Deployment>> =
     this._dataTable_deployments$.pipe(
@@ -82,6 +81,7 @@ export class IndividualsFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.displayedDeploymentsColumnsParams = this.config.INDIVIDUALS_MANAGEMENT.DEPLOYMENTS.LIST_COLUMNS || [];
     this._currentModule = this._module.currentModule;
     this.individualsObjectModules = this._module
       .getModules()
@@ -358,7 +358,7 @@ export class IndividualsFormComponent implements OnInit {
    * @memberof IndividualsFormComponent
    */
   onCancel(): void {
-    this._router.navigate(['/individuals/individuals']);
+    this._router.navigate(['/individuals_management/individuals']);
   }
 
   /**

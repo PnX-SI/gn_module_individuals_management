@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
-import { takeUntil, tap, filter } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { ConfigService } from '@geonature/services/config.service';
@@ -28,14 +28,12 @@ import { ModalComponent } from '../../modal/modal.component';
 })
 export class EquipmentsListComponent implements OnInit, OnDestroy {
   public availableColumnsParams = EQUIPMENT_MODEL;
-  public displayedColumnsParams: string[] = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENT?.LIST_COLUMNS ?? [];
+  public displayedColumnsParams: string[] = [];
   private _datatable$ = new BehaviorSubject<PaginatedItemCollection<Equipment> | null>(null);
   public datatable$: Observable<PaginatedItemCollection<Equipment>> = this._datatable$.pipe(
     filter((data): data is PaginatedItemCollection<Equipment> => data !== null)
   );
-  private _datatable!: PaginatedItemCollection<Equipment>;
-  public nbRowsToDisplay =
-    this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
+  public nbRowsToDisplay = DATATABLE_CONFIG.PER_PAGE_OPTION;
   public fieldsTranslation = 'IndividualsManagement.Equipments.Fields';
   public allowedToEdit: Record<number, AccessResult> = {};
   public allowedToDelete: Record<number, AccessResult> = {};
@@ -48,7 +46,7 @@ export class EquipmentsListComponent implements OnInit, OnDestroy {
   };
   public APISortParams: APISortParams = EQUIPMENTS_DEFAULT_SORT;
   private _APIFiltersParams: APIEquipmentFiltersParams = {};
-  public exportFormats: string[] = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.EXPORT_FORMAT ?? [];
+  public exportFormats: string[] = [];
 
   constructor(
     private _config: ConfigService,
@@ -63,6 +61,9 @@ export class EquipmentsListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.displayedColumnsParams = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.LIST_COLUMNS ?? [];
+    this.nbRowsToDisplay = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
+    this.exportFormats = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.EXPORT_FORMATS ?? [];
     this._loadData();
 
     // To be sure to wait translations before setting permissions

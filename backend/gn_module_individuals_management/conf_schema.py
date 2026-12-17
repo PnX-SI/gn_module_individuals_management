@@ -29,16 +29,6 @@ class IndividualsSchema(Schema):
             "active",
         ],
     )
-    DEPLOYMENT_LIST_COLUMNS = fields.List(
-        fields.String(),
-        load_default=[
-            "deployment_type_name",
-            "deployment_location_name",
-            "tracking_equipment_info",
-            "install_date",
-            "removal_date",
-        ],
-    )
     TAXON_DATASET = fields.List(fields.Nested(AdditionalFieldSchema), load_default=list)
     MAX_OBS_NB = fields.Integer(load_default=20)
     FIRST_LAYER_COLOR = fields.String(load_default="#fa9a00")
@@ -107,10 +97,6 @@ class EquipmentsSchema(Schema):
             "meta_create_date",
         ],
     )
-    DEPLOYMENT_LIST_COLUMNS = fields.List(
-        fields.String(),
-        load_default=["individual_name", "install_date", "removal_date", "comment"],
-    )
     NB_MAX_EXPORT = fields.Integer(load_default=50000)
     EXPORT_COLUMNS = fields.List(
         fields.String(),
@@ -126,9 +112,21 @@ class EquipmentsSchema(Schema):
         ],
     )
 
+class DeploymentsSchema(Schema):
+    LIST_COLUMNS = fields.List(
+        fields.String(),
+        load_default=[
+            "deployment_type_name",
+            "deployment_location_name",
+            "tracking_equipment_info",
+            "install_date",
+            "removal_date",
+        ],
+    )
 
 class GnModuleSchemaConf(Schema):
     GLOBAL = fields.Nested(GlobalSchema, load_default=GlobalSchema().load({}))
     INDIVIDUALS = fields.Nested(IndividualsSchema, load_default=IndividualsSchema().load({}))
-    OBSERVATIONS = fields.Nested(ObservationsSchema, load_default=ObservationsSchema().load({}))
     EQUIPMENTS = fields.Nested(EquipmentsSchema, load_default=EquipmentsSchema().load({}))
+    DEPLOYMENTS = fields.Nested(DeploymentsSchema, load_default=DeploymentsSchema().load({}))
+    OBSERVATIONS = fields.Nested(ObservationsSchema, load_default=ObservationsSchema().load({}))

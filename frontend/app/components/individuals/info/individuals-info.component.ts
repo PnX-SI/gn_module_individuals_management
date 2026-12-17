@@ -64,8 +64,7 @@ export class IndividualsInfoComponent implements OnInit {
     );
 
   public availableDeploymentsColumnsParams = DEPLOYMENT_MODEL;
-  public displayedDeploymentsColumnsParams: string[] =
-    this._config.INDIVIDUALS_MANAGEMENT?.INDIVIDUALS?.DEPLOYMENT_LIST_COLUMNS ?? [];
+  public displayedDeploymentsColumnsParams: string[] = [];
   public rowHeight: number = DATATABLE_CONFIG.TABLE_ROW_HEIGHT;
   public allowedToDelete: AccessResult = { id: 0, access: false, message: null };
   public allowedToEdit: AccessResult = { id: 0, access: false, message: null };
@@ -122,6 +121,7 @@ export class IndividualsInfoComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.displayedDeploymentsColumnsParams = this._config.INDIVIDUALS_MANAGEMENT?.DEPLOYMENTS?.LIST_COLUMNS ?? [];
     this._currentModule = this._module.currentModule;
 
     // First initialisation of the datatable (resolver) and

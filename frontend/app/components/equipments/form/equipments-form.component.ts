@@ -138,7 +138,7 @@ export class EquipmentsFormComponent implements OnInit {
    * @memberof EquipmentsFormComponent
    */
   onCancel(): void {
-    this._router.navigate(['/individuals/equipments']);
+    this._router.navigate(['/individuals_management/equipments']);
   }
 
   /**
