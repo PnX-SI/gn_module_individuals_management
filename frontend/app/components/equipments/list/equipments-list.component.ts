@@ -10,7 +10,11 @@ import { CommonService } from '@geonature_common/service/common.service';
 import { ModuleService } from '@geonature/services/module.service';
 
 import { ErrorHandlerService } from '../../../services/errors-handler.service';
-import { Equipment, APIEquipmentFiltersParams, EQUIPMENT_MODEL } from '../../../models/equipments.models';
+import {
+  Equipment,
+  APIEquipmentFiltersParams,
+  EQUIPMENT_MODEL,
+} from '../../../models/equipments.models';
 import {
   APISortParams,
   PaginatedItemCollection,
@@ -61,9 +65,12 @@ export class EquipmentsListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.displayedColumnsParams = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.LIST_COLUMNS ?? [];
-    this.nbRowsToDisplay = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.DEFAULT_PAGE_SIZE ?? DATATABLE_CONFIG.PER_PAGE_OPTION;
-    this.exportFormats = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.EXPORT_FORMATS ?? [];
+    this.displayedColumnsParams =
+      this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.LIST_COLUMNS ?? [];
+    this.nbRowsToDisplay =
+      this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.DEFAULT_PAGE_SIZE ??
+      DATATABLE_CONFIG.PER_PAGE_OPTION;
+    this.exportFormats = this._config.INDIVIDUALS_MANAGEMENT?.EQUIPMENTS?.EXPORT_FORMAT ?? [];
     this._loadData();
 
     // To be sure to wait translations before setting permissions
@@ -200,9 +207,13 @@ export class EquipmentsListComponent implements OnInit, OnDestroy {
       const selectedId = this.selectedRow.id_tracking_equipment;
       this._equipmentService.deleteEquipment(selectedId).subscribe({
         next: (res) => {
-          this._commonService.translateToaster('info', 'IndividualsManagement.Equipments.Messages.Deleted', {
-            id: selectedId,
-          });
+          this._commonService.translateToaster(
+            'info',
+            'IndividualsManagement.Equipments.Messages.Deleted',
+            {
+              id: selectedId,
+            }
+          );
           this._loadData();
         },
         error: (err) => {

@@ -33,6 +33,7 @@ class IndividualsSchema(Schema):
     MAX_OBS_NB = fields.Integer(load_default=20)
     FIRST_LAYER_COLOR = fields.String(load_default="#fa9a00")
     NB_MAX_EXPORT = fields.Integer(load_default=50000)
+    EXPORT_FORMAT = fields.List(fields.String(), load_default=["csv", "geojson", "gpkg"])
     EXPORT_COLUMNS = fields.List(
         fields.String(),
         load_default=[
@@ -63,6 +64,7 @@ class ObservationsSchema(Schema):
     )
     NB_MAX_OBS = fields.Integer(load_default=50000)
     NB_MAX_EXPORT = fields.Integer(load_default=50000)
+    EXPORT_FORMAT = fields.List(fields.String(), load_default=["csv", "geojson", "gpkg"])
     # VSyntheseForWebApp columns, plus the computed individual_name and
     # nom_vern_or_lb_nom. id_individual and individual_name are always added.
     EXPORT_COLUMNS = fields.List(
@@ -98,6 +100,7 @@ class EquipmentsSchema(Schema):
         ],
     )
     NB_MAX_EXPORT = fields.Integer(load_default=50000)
+    EXPORT_FORMAT = fields.List(fields.String(), load_default=["csv"])
     EXPORT_COLUMNS = fields.List(
         fields.String(),
         load_default=[
@@ -112,6 +115,7 @@ class EquipmentsSchema(Schema):
         ],
     )
 
+
 class DeploymentsSchema(Schema):
     LIST_COLUMNS = fields.List(
         fields.String(),
@@ -123,6 +127,7 @@ class DeploymentsSchema(Schema):
             "removal_date",
         ],
     )
+
 
 class GnModuleSchemaConf(Schema):
     GLOBAL = fields.Nested(GlobalSchema, load_default=GlobalSchema().load({}))
