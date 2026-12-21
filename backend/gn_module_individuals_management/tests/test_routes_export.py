@@ -123,8 +123,8 @@ class TestExportEquipments:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(url_for("individuals.export_equipments", export_format="csv"))
         rows = list(csv.DictReader(io.StringIO(r.get_data(as_text=True)), delimiter=";"))
-        provider_ids = {row["equipment_code"] for row in rows}
-        assert {d.equipment_code for d in equipments} <= provider_ids
+        provider_ids = {row["code"] for row in rows}
+        assert {d.code for d in equipments} <= provider_ids
 
     def test_csv_respects_provider_name_filter(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
@@ -134,7 +134,7 @@ class TestExportEquipments:
         rows = list(csv.DictReader(io.StringIO(r.get_data(as_text=True)), delimiter=";"))
         provider_names = {row["provider_name"] for row in rows}
         assert provider_names <= {"Lotek"}
-        assert "Balise 57" in {row["equipment_code"] for row in rows}
+        assert "Balise 57" in {row["code"] for row in rows}
 
     def test_csv_columns_follow_export_columns_order(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])

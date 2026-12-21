@@ -92,7 +92,7 @@ class EquipmentsSchema(Schema):
         fields.String(),
         load_default=[
             "provider_name",
-            "equipment_code",
+            "code",
             "nomenclature_equipment_type_name",
             "referer_name",
             "last_individual_equipped_name",
@@ -106,7 +106,7 @@ class EquipmentsSchema(Schema):
         load_default=[
             "id_tracking_equipment",
             "provider_name",
-            "equipment_code",
+            "code",
             "nomenclature_equipment_type_name",
             "referer_name",
             "last_individual_equipped_name",

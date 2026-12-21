@@ -30,7 +30,7 @@ class TestTrackingEquipmentBaseSchema:
         assert TrackingEquipmentBaseSchema().validate_nomenclature_equipment_type(None) is None
 
     def test_validate_nomenclature_equipment_type_accepts_valid_id(self, app):
-        valid_id = get_id_nomenclature("TYPE_DISPO_SUIVI", "1")
+        valid_id = get_id_nomenclature("TYPE_EQUIPEMENT_SUIVI", "1")
         assert (
             TrackingEquipmentBaseSchema().validate_nomenclature_equipment_type(valid_id)
             == valid_id
@@ -169,7 +169,7 @@ class TestDeploymentSchema:
             DeploymentSchema().validate_nomenclature_deployment_location(None)
 
     def test_validate_nomenclature_deployment_location_accepts_valid_id(self, app):
-        valid_id = get_id_nomenclature("LOC_DISPO_SUIVI", "5")
+        valid_id = get_id_nomenclature("LOC_EQUIPEMENT_SUIVI", "5")
         result = DeploymentSchema().validate_nomenclature_deployment_location(valid_id)
         assert result == valid_id
 
@@ -354,13 +354,11 @@ class TestIndividualListSchema:
     def test_get_deployed_equipments_includes_markings(self, app, individual):
         """Beacons and physical markings are listed together: the frontend sorts
         them using type_code."""
-        marking = make_equipment(
-            individual.id_digitiser, cd_equipment_type="5", equipment_code="Vert"
-        )
+        marking = make_equipment(individual.id_digitiser, cd_equipment_type="5", code="Vert")
         dep = IndividualDeployments(
             id_individual=individual.id_individual,
             id_tracking_equipment=marking.id_tracking_equipment,
-            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "1"),
+            id_nomenclature_deployment_location=get_id_nomenclature("LOC_EQUIPEMENT_SUIVI", "1"),
             install_date=datetime(2024, 1, 1),
             id_digitiser=individual.id_digitiser,
         )
@@ -374,7 +372,6 @@ class TestIndividualListSchema:
                 "type_name": "Plaque",
                 "location_name": "Oreille droite",
                 "code": "Vert",
-                "label": "Vert",
             }
         }
 
@@ -390,7 +387,7 @@ class TestIndividualListSchema:
         dep = IndividualDeployments(
             id_tracking_equipment=equipments[0].id_tracking_equipment,
             id_individual=individual.id_individual,
-            id_nomenclature_deployment_location=get_id_nomenclature("LOC_DISPO_SUIVI", "3"),
+            id_nomenclature_deployment_location=get_id_nomenclature("LOC_EQUIPEMENT_SUIVI", "3"),
             install_date=datetime(2024, 1, 1),
             id_digitiser=individual.id_digitiser,
         )
@@ -404,8 +401,7 @@ class TestIndividualListSchema:
                 "type_code": "GPS",
                 "type_name": "Balise GPS",
                 "location_name": "Encolure",
-                "code": equipments[0].equipment_code,
-                "label": equipments[0].equipment_label,
+                "code": equipments[0].code,
             }
         }
 

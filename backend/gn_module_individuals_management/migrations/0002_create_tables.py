@@ -40,7 +40,7 @@ def upgrade():
             nullable=True,
         ),
         sa.Column(
-            "equipment_code",
+            "code",
             sa.String(50),
             nullable=False,
         ),

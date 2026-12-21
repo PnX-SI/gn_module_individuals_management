@@ -74,7 +74,7 @@ def _apply_filters(query, filters):
                 == IndividualDeployments.id_tracking_equipment,
             )
             .where(IndividualDeployments.id_individual == TIndividuals.id_individual)
-            .where(TrackingEquipments.equipment_label.ilike(f"%{filters['search']}%"))
+            .where(TrackingEquipments.code.ilike(f"%{filters['search']}%"))
             .correlate(TIndividuals)
             .exists()
         )
@@ -172,7 +172,7 @@ def individuals_geometry(scope):
     :query string bbox: filter on ``west,south,east,north`` (EPSG:4326)
     :query string individual_name: filter on the individual name (partial match)
     :query string search: filter on individuals having a deployment on a equipment
-        whose label (``provider_name-equipment_code``) matches (partial match)
+        whose code matches (partial match, case insensitive)
     :query int id_nomenclature_sex: filter on the sex nomenclature
 
     :returns: a GeoJSON FeatureCollection of individuals
@@ -495,7 +495,7 @@ def list_individuals(scope):
         based on the last known observation. If no observation the indivual is return
     :query string individual_name: filter on the individual name (partial match)
     :query string search: filter on individuals having a deployment on a equipment
-        whose label (``provider_name-equipment_code``) matches (partial match)
+        whose code matches (partial match, case insensitive)
     :query int id_nomenclature_sex: filter on the sex nomenclature
     :query string prop: column to sort on (default: last_observation_date)
     :query string dir: sort direction, ``asc`` or ``desc`` (default: desc)
@@ -545,7 +545,7 @@ def individual_page(id_individual, scope):
     :query string bbox: filter on ``west,south,east,north`` (EPSG:4326)
     :query string individual_name: filter on the individual name (partial match)
     :query string search: filter on individuals having a deployment on a equipment
-        whose label (``provider_name-equipment_code``) matches (partial match)
+        whose code matches (partial match, case insensitive)
     :query int id_nomenclature_sex: filter on the sex nomenclature
     :query string prop: column to sort on (default: last_observation_date)
     :query string dir: sort direction, ``asc`` or ``desc`` (default: desc)

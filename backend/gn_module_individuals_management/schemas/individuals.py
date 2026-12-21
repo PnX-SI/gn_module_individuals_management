@@ -175,14 +175,13 @@ class IndividualListSchema(IndividualComputedFieldsMixin, IndividualBaseSchema):
 
     def get_deployed_equipments(self, obj):
         """Every active deployment, beacons and physical markings alike: the
-        frontend sorts/groups them using type_code (TYPE_DISPO_SUIVI mnemonic)."""
+        frontend sorts/groups them using type_code (TYPE_EQUIPEMENT_SUIVI mnemonic)."""
         return {
             f"equipment_{i}": {
                 "type_code": deployment.tracking_equipment.nomenclature_equipment_type.mnemonique,
                 "type_name": get_label(deployment.tracking_equipment.nomenclature_equipment_type),
                 "location_name": get_label(deployment.nomenclature_deployment_location),
-                "code": deployment.tracking_equipment.equipment_code,
-                "label": deployment.tracking_equipment.equipment_label,
+                "code": deployment.tracking_equipment.code,
             }
             for i, deployment in enumerate(self._active_deployments(obj), start=1)
         }

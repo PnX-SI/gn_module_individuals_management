@@ -21,7 +21,7 @@ def _equipment_payload(**fields):
     """Equipment body with the required fields, overridden by ``fields``."""
     return {
         "id_nomenclature_equipment_type": get_id_nomenclature(
-            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
+            nomenclature_type_mnemonique="TYPE_EQUIPEMENT_SUIVI", cd_nomenclature="1"
         ),
         # id_referer is optional: any existing role satisfies the FK and the validator.
         "id_referer": db.session.scalar(select(User.id_role).order_by(User.id_role).limit(1)),
@@ -73,7 +73,7 @@ class TestListEquipments:
     EXPECTED_FIELDS = {
         "id_tracking_equipment",
         "provider_name",
-        "equipment_code",
+        "code",
         "id_nomenclature_equipment_type",
         "nomenclature_equipment_type_name",
         "digitiser_name",
@@ -101,7 +101,7 @@ class TestListEquipments:
         r = self.client.get(url_for("individuals.list_equipments", id_referer=-1))
         assert r.get_json() == []
 
-    def test_filter_by_id_nomenclature_equipment_type_no_match(self, users, equipments):
+    def test_filter_by_id_nomenclature_type_no_match(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(
             url_for("individuals.list_equipments", id_nomenclature_equipment_type=-1)
@@ -113,16 +113,23 @@ class TestListEquipments:
         r = self.client.get(url_for("individuals.list_equipments", cd_nom=-1))
         assert r.get_json() == []
 
-    def test_filter_by_search_matches_equipment_label(self, users, equipments):
+    def test_filter_by_search_matches_code_case_insensitive(self, users, equipments):
+        set_logged_user(self.client, users["admin_user"])
+        r = self.client.get(url_for("individuals.list_equipments", search="BALISE 56"))
+        # The DB may hold other rows also matching: only check that our fixture
+        # equipments land on the right side of the filter.
+        ids = {item["id_tracking_equipment"] for item in r.get_json()}
+        assert equipments[0].id_tracking_equipment in ids  # code "Balise 56"
+        assert equipments[1].id_tracking_equipment not in ids  # code "Balise 57"
+        assert equipments[2].id_tracking_equipment not in ids  # code "Balise 58"
+        assert equipments[3].id_tracking_equipment not in ids  # code "Balise 59"
+
+    def test_filter_by_search_ignores_provider_name(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.get(url_for("individuals.list_equipments", search="ornitela"))
-        # The DB may hold other rows also matching "ornitela": only check that our
-        # fixture equipments land on the right side of the filter.
         ids = {item["id_tracking_equipment"] for item in r.get_json()}
-        assert equipments[0].id_tracking_equipment in ids  # provider_name "Ornitela"
-        assert equipments[3].id_tracking_equipment in ids  # provider_name "Ornitela"
-        assert equipments[1].id_tracking_equipment not in ids  # provider_name "Lotek"
-        assert equipments[2].id_tracking_equipment not in ids  # provider_name "Vifly"
+        assert equipments[0].id_tracking_equipment not in ids  # provider_name "Ornitela"
+        assert equipments[3].id_tracking_equipment not in ids  # provider_name "Ornitela"
 
     def test_filter_by_search_no_match_returns_empty(self, users, equipments):
         set_logged_user(self.client, users["admin_user"])
@@ -349,7 +356,7 @@ class TestCreateEquipment:
 
     @property
     def VALID_PAYLOAD(self):
-        return _equipment_payload(provider_name="Ornitela", equipment_code="TEST_POST_001")
+        return _equipment_payload(provider_name="Ornitela", code="TEST_POST_001")
 
     def test_unauthenticated_returns_401(self):
         r = self.client.post(url_for("individuals.create_equipment"), json=self.VALID_PAYLOAD)
@@ -394,38 +401,29 @@ class TestCreateEquipment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_equipment"),
-            json=_equipment_payload(provider_name="   ", equipment_code="X"),
+            json=_equipment_payload(provider_name="   ", code="X"),
         )
         assert r.status_code == 201
         data = r.get_json()
         assert data["provider_name"] is None
-        assert data["equipment_code"] == "X"
+        assert data["code"] == "X"
 
     def test_provider_name_and_referer_are_optional(self, users):
         set_logged_user(self.client, users["admin_user"])
-        payload = _equipment_payload(equipment_code="NO_PROVIDER_001")
+        payload = _equipment_payload(code="NO_PROVIDER_001")
         del payload["id_referer"]
         r = self.client.post(url_for("individuals.create_equipment"), json=payload)
         assert r.status_code == 201
         created = db.session.get(TrackingEquipments, r.get_json()["id_tracking_equipment"])
         assert created.provider_name is None
         assert created.id_referer is None
-        # Without provider name, the label is the equipment code alone (no leading "-").
-        assert created.equipment_label == "NO_PROVIDER_001"
-        assert (
-            db.session.scalar(
-                select(TrackingEquipments.equipment_label).where(
-                    TrackingEquipments.id_tracking_equipment == created.id_tracking_equipment
-                )
-            )
-            == "NO_PROVIDER_001"
-        )
+        assert created.code == "NO_PROVIDER_001"
 
     def test_empty_code_returns_400(self, users):
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_equipment"),
-            json=_equipment_payload(provider_name="Ornitela", equipment_code=""),
+            json=_equipment_payload(provider_name="Ornitela", code=""),
         )
         assert r.status_code == 400
 
@@ -495,7 +493,7 @@ class TestCreateEquipment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.post(
             url_for("individuals.create_equipment"),
-            json=_equipment_payload(provider_name="X", equipment_code="   "),
+            json=_equipment_payload(provider_name="X", code="   "),
         )
         assert r.status_code == 400
         payload = r.get_json()
@@ -517,7 +515,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 401
 
@@ -528,7 +526,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 403
 
@@ -541,7 +539,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipments[0].id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 403
 
@@ -549,7 +547,7 @@ class TestUpdateEquipment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_equipment", id_tracking_equipment=-1),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 404
 
@@ -557,7 +555,7 @@ class TestUpdateEquipment:
         set_logged_user(self.client, users["admin_user"])
         r = self.client.put(
             url_for("individuals.update_equipment", id_tracking_equipment=-1),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         payload = r.get_json()
         assert payload.get("name") == ApiErrorCode.NOT_FOUND
@@ -570,7 +568,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipments[0].id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 403
         payload = r.get_json()
@@ -584,7 +582,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="Ornitela Updated", equipment_code="UPD_001"),
+            json=_equipment_payload(provider_name="Ornitela Updated", code="UPD_001"),
         )
         assert r.status_code == 200
 
@@ -595,7 +593,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         assert r.status_code == 200
         data = r.get_json()
@@ -610,11 +608,11 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="NewProvider", equipment_code="UPD_002"),
+            json=_equipment_payload(provider_name="NewProvider", code="UPD_002"),
         )
         data = r.get_json()
         assert data["provider_name"] == "NewProvider"
-        assert data["equipment_code"] == "UPD_002"
+        assert data["code"] == "UPD_002"
 
     def test_digitiser_is_set_from_authenticated_user(self, users, equipment):
         set_logged_user(self.client, users["admin_user"])
@@ -623,7 +621,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="X", equipment_code="Y"),
+            json=_equipment_payload(provider_name="X", code="Y"),
         )
         detail = self.client.get(
             url_for("individuals.equipment", id_tracking_equipment=equipment.id_tracking_equipment)
@@ -639,7 +637,7 @@ class TestUpdateEquipment:
             ),
             json=_equipment_payload(
                 provider_name="X",
-                equipment_code="Y",
+                code="Y",
                 nomenclature_equipment_type_name="Balise GPS",
                 digitiser_name="Test Agent",
             ),
@@ -653,7 +651,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(provider_name="", equipment_code="X"),
+            json=_equipment_payload(provider_name="", code="X"),
         )
         assert r.status_code == 200
         assert r.get_json()["provider_name"] is None
@@ -667,7 +665,7 @@ class TestUpdateEquipment:
             ),
             json={
                 "provider_name": "X",
-                "equipment_code": "Y",
+                "code": "Y",
                 "id_nomenclature_equipment_type": -999,
             },
         )
@@ -682,9 +680,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(
-                provider_name="X", equipment_code="Y", id_referer="not-an-integer"
-            ),
+            json=_equipment_payload(provider_name="X", code="Y", id_referer="not-an-integer"),
         )
         assert r.status_code == 400
 
@@ -695,9 +691,7 @@ class TestUpdateEquipment:
                 "individuals.update_equipment",
                 id_tracking_equipment=equipment.id_tracking_equipment,
             ),
-            json=_equipment_payload(
-                provider_name="X", equipment_code="Y", id_referer="not-an-integer"
-            ),
+            json=_equipment_payload(provider_name="X", code="Y", id_referer="not-an-integer"),
         )
         payload = r.get_json()
         assert payload.get("name") == ApiErrorCode.VALIDATION_ERROR
@@ -859,14 +853,14 @@ class TestDeleteEquipment:
 def autocomplete_equipments(users):
     names = ["Zzprov Alpha", "  Zzprov Alpha ", "Zzprov alpha", "Prefix Zzprov", "", None]
     id_type = get_id_nomenclature(
-        nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
+        nomenclature_type_mnemonique="TYPE_EQUIPEMENT_SUIVI", cd_nomenclature="1"
     )
     with db.session.begin_nested():
         db.session.add_all(
             [
                 TrackingEquipments(
                     provider_name=name,
-                    equipment_code=f"zzcode{i}",
+                    code=f"zzcode{i}",
                     id_nomenclature_equipment_type=id_type,
                     id_digitiser=users["admin_user"].id_role,
                     id_referer=users["admin_user"].id_role,

@@ -315,17 +315,16 @@ class TestListIndividuals:
                 "type_code": "GPS",
                 "type_name": "Balise GPS",
                 "location_name": "Encolure",
-                "code": equipment_with_deployment.equipment_code,
-                "label": equipment_with_deployment.equipment_label,
+                "code": equipment_with_deployment.code,
             }
         }
 
-    def test_filter_search_matches_equipment_label_case_insensitive(self, users, individual):
+    def test_filter_search_matches_equipment_code_case_insensitive(self, users, individual):
         equipment = TrackingEquipments(
             provider_name="Ornitela",
-            equipment_code="Balise 56",
+            code="Balise 56",
             id_nomenclature_equipment_type=get_id_nomenclature(
-                nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
+                nomenclature_type_mnemonique="TYPE_EQUIPEMENT_SUIVI", cd_nomenclature="1"
             ),
             id_digitiser=individual.id_digitiser,
             id_referer=individual.id_digitiser,
@@ -338,7 +337,7 @@ class TestListIndividuals:
                     id_individual=individual.id_individual,
                     id_tracking_equipment=equipment.id_tracking_equipment,
                     id_nomenclature_deployment_location=get_id_nomenclature(
-                        nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
+                        nomenclature_type_mnemonique="LOC_EQUIPEMENT_SUIVI", cd_nomenclature="3"
                     ),
                     install_date=datetime.datetime(2024, 1, 1),
                     id_digitiser=individual.id_digitiser,
@@ -346,14 +345,14 @@ class TestListIndividuals:
             )
 
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.get(url_for("individuals.list_individuals", search="ornitela"))
+        r = self.client.get(url_for("individuals.list_individuals", search="balise 56"))
         assert r.status_code == 200
         ids = [item["id_individual"] for item in r.get_json()["items"]]
         assert individual.id_individual in ids
 
     def test_filter_search_no_match_returns_empty(self, users, individual):
         set_logged_user(self.client, users["admin_user"])
-        r = self.client.get(url_for("individuals.list_individuals", search="NoSuchEquipmentLabel"))
+        r = self.client.get(url_for("individuals.list_individuals", search="NoSuchEquipmentCode"))
         assert r.status_code == 200
         assert r.get_json()["items"] == []
 
@@ -605,7 +604,7 @@ class TestGetIndividual:
         assert "id_nomenclature_deployment_type" not in dep
         assert dep["id_nomenclature_deployment_location"] is not None
         # The equipment fixture has no provider name: the label is its code alone.
-        assert dep["tracking_equipment_info"] == equipment_with_deployment.equipment_code
+        assert dep["tracking_equipment_info"] == equipment_with_deployment.code
         assert dep["install_date"] == "2024-01-01"
         assert dep["removal_date"] is None
         assert dep["digitiser_name"] is not None
@@ -1026,7 +1025,7 @@ class TestIndividualModulesIntegration:
 def _deployment_item(**overrides):
     payload = {
         "id_nomenclature_deployment_location": get_id_nomenclature(
-            nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
+            nomenclature_type_mnemonique="LOC_EQUIPEMENT_SUIVI", cd_nomenclature="3"
         ),
         "install_date": "2024-01-01",
     }

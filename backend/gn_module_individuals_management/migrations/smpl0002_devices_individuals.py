@@ -21,7 +21,7 @@ def upgrade():
         INSERT INTO gn_individual.t_tracking_equipments (
             id_nomenclature_equipment_type,
             provider_name,
-            equipment_code,
+            code,
             id_referer,
             comment,
             id_digitiser
@@ -29,7 +29,7 @@ def upgrade():
         SELECT
             n.id_nomenclature,
             v.provider_name,
-            v.equipment_code,
+            v.code,
             v.id_referer,
             v.comment,
             v.id_digitiser
@@ -55,7 +55,7 @@ def upgrade():
                 ('VHF', 'Ornitela', '210710', 6, 'Test balise VHF', 5),     
                 ('VHF', 'Ornitela', '210721', 4, 'Test balise VHF/Ornitela', 3),     
                 ('VHF', 'Garmin', '182A256POM', 3, 'Test balise VHF/GSM', 6)
-        ) AS v(mnemonique, provider_name, equipment_code, id_referer, comment, id_digitiser)
+        ) AS v(mnemonique, provider_name, code, id_referer, comment, id_digitiser)
         JOIN ref_nomenclatures.t_nomenclatures n
             ON n.mnemonique = v.mnemonique;
     """))
@@ -94,7 +94,7 @@ def upgrade():
             FROM gn_monitoring.t_individuals
         ),
         equipments AS (
-            SELECT id_tracking_equipment, equipment_code
+            SELECT id_tracking_equipment, code
             FROM gn_individual.t_tracking_equipments
         ),
         n_loc AS (
@@ -122,7 +122,7 @@ def upgrade():
                 ('Quechua', '182A256POM', '2024-02-20', NULL, 'Suivi classique', 3),
                 ('Kalinka', '210710', '2023-01-01', '2023-07-01', 'Retrait été', 4),
                 ('Pavot', '210721', '2024-03-01', NULL, 'Nouveau suivi', 4)
-            ) AS t(individual_name, equipment_code, install_date, removal_date, comment, id_digitiser)
+            ) AS t(individual_name, code, install_date, removal_date, comment, id_digitiser)
         )
         SELECT
             i.id_individual,
@@ -134,13 +134,13 @@ def upgrade():
             d.id_digitiser
         FROM data d
         JOIN individuals i ON i.individual_name = d.individual_name
-        JOIN equipments dev ON dev.equipment_code = d.equipment_code
+        JOIN equipments dev ON dev.code = d.code
         CROSS JOIN n_loc
     """))
 
     # Physical markings: Patastrophe and Evasion (no GPS), Obiwan (with GPS).
     # Each animal: 2 colors per ear (OD, OG) + a colored collar at the neck.
-    # Every marking is an equipment of type PLAQUE whose equipment_code is its color,
+    # Every marking is an equipment of type PLAQUE whose code is its color,
     # deployed at a location (LOC_EQUIPEMENT_SUIVI).
     markings_data = """
         data AS (
@@ -163,7 +163,7 @@ def upgrade():
                 ('Obiwan', 'PLAQUE', 'OG',       'Bleu',  '2024-01-10', 4),
                 ('Obiwan', 'PLAQUE', 'OG',       'Blanc', '2024-01-10', 4),
                 ('Obiwan', 'PLAQUE', 'ENCOLURE', 'Rouge', '2024-01-10', 4)
-            ) AS t(individual_name, type_mnemo, loc_mnemo, equipment_code, install_date, id_digitiser)
+            ) AS t(individual_name, type_mnemo, loc_mnemo, code, install_date, id_digitiser)
         )
     """
 
@@ -171,7 +171,7 @@ def upgrade():
     # location + color) identifies each one to link it to its deployment below.
     op.execute(sa.text(f"""
         INSERT INTO gn_individual.t_tracking_equipments (
-            id_nomenclature_equipment_type, equipment_code, id_referer, comment, id_digitiser
+            id_nomenclature_equipment_type, code, id_referer, comment, id_digitiser
         )
         WITH
         n_type AS (
@@ -183,9 +183,9 @@ def upgrade():
         {markings_data}
         SELECT
             nt.id_nomenclature,
-            d.equipment_code,
+            d.code,
             d.id_digitiser,
-            'Marquage ' || d.individual_name || ' ' || d.loc_mnemo || ' ' || d.equipment_code,
+            'Marquage ' || d.individual_name || ' ' || d.loc_mnemo || ' ' || d.code,
             d.id_digitiser
         FROM data d
         JOIN n_type nt ON nt.mnemonique = d.type_mnemo;
@@ -218,8 +218,8 @@ def upgrade():
         JOIN individuals i ON i.individual_name = d.individual_name
         JOIN n_loc nl      ON nl.mnemonique     = d.loc_mnemo
         JOIN gn_individual.t_tracking_equipments e
-            ON e.equipment_code = d.equipment_code
-            AND e.comment = 'Marquage ' || d.individual_name || ' ' || d.loc_mnemo || ' ' || d.equipment_code;
+            ON e.code = d.code
+            AND e.comment = 'Marquage ' || d.individual_name || ' ' || d.loc_mnemo || ' ' || d.code;
     """))
 
 

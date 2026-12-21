@@ -10,7 +10,7 @@ from gn_module_individuals_management.models import TrackingEquipments
 
 equipments_example = [
     (
-        ("TYPE_DISPO_SUIVI", 1),
+        ("TYPE_EQUIPEMENT_SUIVI", 1),
         "Ornitela",
         "Balise 56",
         dt.date(2023, 1, 1),
@@ -20,7 +20,7 @@ equipments_example = [
         "commentaire test",
     ),
     (
-        ("TYPE_DISPO_SUIVI", 2),
+        ("TYPE_EQUIPEMENT_SUIVI", 2),
         "Lotek",
         "Balise 57",
         dt.date(2023, 1, 1),
@@ -30,7 +30,7 @@ equipments_example = [
         "commentaire test",
     ),
     (
-        ("TYPE_DISPO_SUIVI", 3),
+        ("TYPE_EQUIPEMENT_SUIVI", 3),
         "Vifly",
         "Balise 58",
         dt.date(2023, 1, 1),
@@ -40,7 +40,7 @@ equipments_example = [
         "commentaire test",
     ),
     (
-        ("TYPE_DISPO_SUIVI", 4),
+        ("TYPE_EQUIPEMENT_SUIVI", 4),
         "Ornitela",
         "Balise 59",
         dt.date(2023, 1, 1),
@@ -59,7 +59,7 @@ def equipments(users):
     for (
         nomenclature,
         provider_name,
-        equipment_code,
+        code,
         meta_create_date,
         meta_update_date,
         id_digitiser,
@@ -73,7 +73,7 @@ def equipments(users):
             TrackingEquipments(
                 id_nomenclature_equipment_type=id_nomenclature_equipment_type,
                 provider_name=provider_name,
-                equipment_code=equipment_code,
+                code=code,
                 meta_create_date=meta_create_date,
                 meta_update_date=meta_update_date,
                 id_digitiser=users[id_digitiser].id_role,
@@ -100,9 +100,9 @@ def equipment(users):
         instance = TrackingEquipments(
             id_tracking_equipment=next_id,
             id_nomenclature_equipment_type=get_id_nomenclature(
-                nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature="1"
+                nomenclature_type_mnemonique="TYPE_EQUIPEMENT_SUIVI", cd_nomenclature="1"
             ),
-            equipment_code=f"Balise test {next_id}",
+            code=f"Balise test {next_id}",
             id_digitiser=users["admin_user"].id_role,
             id_referer=users["admin_user"].id_role,
         )
@@ -111,17 +111,15 @@ def equipment(users):
     return instance
 
 
-def make_equipment(
-    id_digitiser, cd_equipment_type="1", equipment_code="Equipement test", **kwargs
-):
-    """Create a tracking equipment. cd_equipment_type is a TYPE_DISPO_SUIVI
+def make_equipment(id_digitiser, cd_equipment_type="1", code="Equipement test", **kwargs):
+    """Create a tracking equipment. cd_equipment_type is a TYPE_EQUIPEMENT_SUIVI
     cd_nomenclature: 1-4 are beacons (GPS, GSM, Argos, VHF), 5-8 physical
     markings (plaque, bague, peinture, décoloration)."""
     instance = TrackingEquipments(
         id_nomenclature_equipment_type=get_id_nomenclature(
-            nomenclature_type_mnemonique="TYPE_DISPO_SUIVI", cd_nomenclature=cd_equipment_type
+            nomenclature_type_mnemonique="TYPE_EQUIPEMENT_SUIVI", cd_nomenclature=cd_equipment_type
         ),
-        equipment_code=equipment_code,
+        code=code,
         id_digitiser=id_digitiser,
         **kwargs,
     )

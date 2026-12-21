@@ -59,9 +59,9 @@ class DeploymentSchema(SmartRelationshipsMixin, ma.SQLAlchemyAutoSchema):
             raise ValidationError(
                 f"The nomenclature {value} (deployment location) does not exist."
             )
-        if not is_nomenclature_of_type(nomenclature, "LOC_DISPO_SUIVI"):
+        if not is_nomenclature_of_type(nomenclature, "LOC_EQUIPEMENT_SUIVI"):
             raise ValidationError(
-                f"The nomenclature {value} is not of the expected type (LOC_DISPO_SUIVI)."
+                f"The nomenclature {value} is not of the expected type (LOC_EQUIPEMENT_SUIVI)."
             )
         return value
 
@@ -87,7 +87,7 @@ class DeploymentSchema(SmartRelationshipsMixin, ma.SQLAlchemyAutoSchema):
 
     def get_tracking_equipment(self, obj):
         if obj.tracking_equipment:
-            return obj.tracking_equipment.equipment_label
+            return obj.tracking_equipment.code
         return None
 
     def get_digitiser(self, obj):

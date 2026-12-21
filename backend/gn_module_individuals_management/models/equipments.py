@@ -1,6 +1,6 @@
 from flask import g
 from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy import false, func, or_
+from sqlalchemy import false, or_
 
 from geonature.utils.env import DB
 from geonature.core.gn_monitoring.models import TIndividuals
@@ -32,8 +32,8 @@ class TrackingEquipments(NomenclaturesMixin, DB.Model):
         nullable=True,
     )
 
-    equipment_code = DB.Column(
-        "equipment_code",
+    code = DB.Column(
+        "code",
         DB.String(50),
         nullable=False,
     )
@@ -98,22 +98,6 @@ class TrackingEquipments(NomenclaturesMixin, DB.Model):
         order_by="IndividualDeployments.install_date.desc()",
         back_populates="tracking_equipment",
     )
-
-    @hybrid_property
-    def equipment_label(self):
-        """Human-readable equipment identifier, e.g. ``Ornitela-XY123``, or just
-        the equipment code when there is no provider name.
-
-        Single source of truth for both the equipments list/detail display and
-        the individual's deployment display, and usable as a SQL expression
-        (``TrackingEquipments.equipment_label``) to filter/sort at the DB level.
-        """
-        return "-".join(part for part in (self.provider_name, self.equipment_code) if part)
-
-    @equipment_label.expression
-    def equipment_label(cls):
-        # concat_ws skips NULL arguments: no leading "-" without a provider name.
-        return func.concat_ws("-", cls.provider_name, cls.equipment_code)
 
     @hybrid_property
     def organism_actors(self):

@@ -111,7 +111,7 @@ def _apply_filters(query, filters):
             TrackingEquipments.provider_name.ilike(f"%{filters['provider_name']}%")
         )
     if filters["search"]:
-        query = query.where(TrackingEquipments.equipment_label.ilike(f"%{filters['search']}%"))
+        query = query.where(TrackingEquipments.code.ilike(f"%{filters['search']}%"))
     if filters["id_referer"] is not None:
         query = query.where(TrackingEquipments.id_referer == filters["id_referer"])
     if filters["available"] is not None:
@@ -233,8 +233,8 @@ def list_equipments(scope):
         with the equipment
     :query int id_nomenclature_equipment_type: filter on the equipment type
     :query string provider_name: filter on the provider name (partial match)
-    :query string search: filter on the equipment label (``provider_name-
-       equipment_code``), partial match, for autocomplete
+    :query string search: filter on the equipment code (partial match, case
+        insensitive), for autocomplete
     :query int id_referer: filter on the referer role
     :query boolean available: filter on equipment availability
     :query int page: page number, requires per_page to enable pagination

@@ -36,7 +36,7 @@ def equipment_with_deployment(equipment, individual):
         id_tracking_equipment=equipment.id_tracking_equipment,
         id_individual=individual.id_individual,
         id_nomenclature_deployment_location=get_id_nomenclature(
-            nomenclature_type_mnemonique="LOC_DISPO_SUIVI", cd_nomenclature="3"
+            nomenclature_type_mnemonique="LOC_EQUIPEMENT_SUIVI", cd_nomenclature="3"
         ),
         install_date=dt.datetime(2024, 1, 1),
         id_digitiser=individual.id_digitiser,

@@ -46,7 +46,6 @@ class TrackingEquipmentBaseSchema(
     nomenclature_equipment_type_name = fields.Method("get_nomenclature_name", dump_only=True)
     digitiser_name = fields.Method("get_digitiser_name", dump_only=True)
     referer_name = fields.Method("get_referer_name", dump_only=True)
-    equipment_label = fields.Method("get_equipment_label", dump_only=True)
 
     # Validators
 
@@ -58,8 +57,8 @@ class TrackingEquipmentBaseSchema(
             data = {**data, "provider_name": None}
         return data
 
-    @validates("equipment_code")
-    def validate_equipment_code(self, value, **kwargs):
+    @validates("code")
+    def validate_code(self, value, **kwargs):
         if not value or not value.strip():
             raise APIError(
                 ApiErrorCode.VALIDATION_ERROR,
@@ -81,10 +80,10 @@ class TrackingEquipmentBaseSchema(
                 f"The #{value} nomenclature is not found in configured nomenclatures",
                 400,
             )
-        if not is_nomenclature_of_type(nomenclature, "TYPE_DISPO_SUIVI"):
+        if not is_nomenclature_of_type(nomenclature, "TYPE_EQUIPEMENT_SUIVI"):
             raise APIError(
                 ApiErrorCode.VALIDATION_ERROR,
-                f"The #{value} nomenclature is not of the expected type (TYPE_DISPO_SUIVI)",
+                f"The #{value} nomenclature is not of the expected type (TYPE_EQUIPEMENT_SUIVI)",
                 400,
             )
         return value
@@ -118,9 +117,6 @@ class TrackingEquipmentBaseSchema(
         if obj.referer:
             return f"{obj.referer.prenom_role} {obj.referer.nom_role}"
         return None
-
-    def get_equipment_label(self, obj):
-        return obj.equipment_label
 
 
 class TrackingEquipmentListSchema(TrackingEquipmentBaseSchema):
@@ -172,5 +168,4 @@ class TrackingEquipmentWriteSchema(TrackingEquipmentBaseSchema):
             "nomenclature_equipment_type_name",
             "referer_name",
             "digitiser_name",
-            "equipment_label",
         )
