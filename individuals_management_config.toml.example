@@ -19,6 +19,16 @@
     # Have to be those of the corresponding API response /individuals_management/individuals
     # LIST_COLUMNS=["individual_name","taxref_nom_vern","nomenclature_sex_name","last_observation_date","active"]
 
+    # Export formats offered in the export panel. An empty list ([]) hides the export button.
+    # Allowed values: csv, geojson, gpkg (default ["csv", "geojson", "gpkg"])
+    # EXPORT_FORMAT=["csv", "geojson", "gpkg"]
+
+    # Exported columns, in this order
+    # EXPORT_COLUMNS=["id_individual", "individual_name", "taxref_cd_nom", "taxref_nom_vern", "nomenclature_sex_name", "active", "digitiser_name", "last_observation_date", "last_observation_observers_name"]
+
+    # Maximal number of exported lines (default 50000)
+    # NB_MAX_EXPORT=50000
+
     # This param is usefull until the possibility to link directly additional data to cd_nom
     # in the additional fields configuration
     # TAXON_DATASET=[
@@ -41,6 +51,16 @@
     # Have to be those of the corresponding API response /individuals_management/equipment
     # LIST_COLUMNS=["code", "nomenclature_equipment_type_name", "provider_name", "referer_name", "last_individual_equipped_name", "meta_create_date"]
 
+    # Export formats offered in the export panel. An empty list ([]) hides the export button.
+    # Allowed values: csv (default ["csv"])
+    # EXPORT_FORMAT=["csv"]
+
+    # Exported columns, in this order
+    # EXPORT_COLUMNS=["id_tracking_equipment", "provider_name", "code", "nomenclature_equipment_type_name", "referer_name", "last_individual_equipped_name", "digitiser_name", "meta_create_date"]
+
+    # Maximal number of exported lines (default 50000)
+    # NB_MAX_EXPORT=50000
+
 # Deployments configuration
 [DEPLOYMENTS]
     # Columns to display in the individual detail page, in the section "Deployments" 
@@ -58,3 +78,13 @@
     # Columns to display in the observations list. 
     # Have to be those of the corresponding API response /synthese/for_web
     # LIST_COLUMNS=["individual_name","nom_vern_or_lb_nom", "date_min", "observers", "dataset_name"]
+
+    # Export formats offered in the export panel. An empty list ([]) hides the export button.
+    # Allowed values: csv, geojson, gpkg (default ["csv", "geojson", "gpkg"])
+    # EXPORT_FORMAT=["csv", "geojson", "gpkg"]
+
+    # Exported columns, in this order
+    # EXPORT_COLUMNS=["id_synthese", "id_individual", "individual_name", "cd_nom", "nom_vern_or_lb_nom", "date_min", "date_max", "observers", "count_min", "count_max", "dataset_name", "comment_description"]
+
+    # Maximal number of exported lines (default 50000)
+    # NB_MAX_EXPORT=50000

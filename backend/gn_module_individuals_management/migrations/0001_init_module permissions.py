@@ -37,8 +37,9 @@ def upgrade():
         """))
 
     op.execute(sa.text(f"""
-        UPDATE gn_commons.t_modules 
-        SET support_additional_fields = true
+        UPDATE gn_commons.t_modules
+        SET support_additional_fields = true,
+            module_picto = 'fa-paw'
         WHERE module_code = '{MODULE_CODE}'
         """))
 
